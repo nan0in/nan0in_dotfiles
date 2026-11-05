@@ -1,0 +1,43 @@
+@import url("clavis-colors.css");
+
+/* Visual rules target exact browser-owned URLs only. The palette import only
+ * defines tokens; ordinary sites, settings and extension pages are not themed. */
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home") {
+  :root { color-scheme: light dark !important; }
+  html,
+  body {
+    background: transparent !important;
+    color: var(--clavis-on-surface) !important;
+    font-family: var(--clavis-font) !important;
+  }
+
+  body {
+    --newtab-background-color: transparent !important;
+    --newtab-background-color-secondary: color-mix(in srgb, var(--clavis-surface-container-high) 62%, transparent) !important;
+    --newtab-text-primary-color: var(--clavis-on-surface) !important;
+    --newtab-text-secondary-color: var(--clavis-on-surface-variant) !important;
+    --newtab-primary-action-background: var(--clavis-primary) !important;
+  }
+
+  /* New-tab widgets share the sidebar's material, without replacing native
+   * controls or hiding their labels, outlines, and keyboard focus. */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input,
+  .top-site-outer .tile {
+    background: color-mix(in srgb, var(--clavis-surface-container-high) 62%, transparent) !important;
+    color: var(--clavis-on-surface) !important;
+    border: 1px solid color-mix(in srgb, var(--clavis-on-surface) 14%, transparent) !important;
+    border-radius: 16px !important;
+    box-shadow: inset 0 1px rgb(255 255 255 / 5%), 0 4px 20px rgb(0 0 0 / 12%) !important;
+  }
+
+  .search-wrapper :is(.search-handoff-button, input):hover {
+    border-color: color-mix(in srgb, var(--clavis-primary) 42%, transparent) !important;
+  }
+
+  .search-wrapper :is(.search-handoff-button, input):focus-visible,
+  .search-wrapper .search-handoff-button.focused {
+    outline: 2px solid var(--clavis-primary) !important;
+    outline-offset: 2px !important;
+  }
+}

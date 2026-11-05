@@ -308,7 +308,7 @@ Item {
                     if (root.mode === "commands")
                         return qsTr("Search commands");
                     if (root.mode === "search")
-                        return qsTr("Search");
+                        return qsTr("Search · / for commands");
                     if (root.mode === "emoji")
                         return qsTr("Search emoji");
                     if (root.mode === "files")

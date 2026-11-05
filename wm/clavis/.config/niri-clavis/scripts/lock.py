@@ -178,29 +178,38 @@ def lock(for_sleep=False):
     return fallback()
 
 
+def resume():
+    # A missing pre-sleep lock or a restarted Shell must not make resume a no-op.
+    # Reuse normal locking: preserve existing authentication and retain fallback.
+    result = lock(for_sleep=True)
+    if result != 0 or swaylock_running():
+        return result
+    owner = session_owner()
+    ipc('redraw', owner=owner)
+    # Give the compositor a moment to finish reinitializing output buffers.
+    time.sleep(1)
+    ipc('redraw', owner=owner)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--sleep', action='store_true', help='lock without desktop capture')
     modes.add_argument('--recover', action='store_true', help='use the independent password locker')
-    modes.add_argument('--resume', action='store_true', help='redraw an existing lock after resume')
+    modes.add_argument('--resume', action='store_true', help='ensure a password lock and redraw after resume')
     modes.add_argument('--watch', nargs=3, metavar=('ID', 'PID', 'TOKEN'), help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not all(os.environ.get(name) for name in ('XDG_RUNTIME_DIR', 'NIRI_SOCKET', 'WAYLAND_DISPLAY')):
         print('Lock entry requires a niri Wayland session.', file=sys.stderr)
         return 1
-    if args.resume:
-        owner = session_owner()
-        ipc('redraw', owner=owner)
-        # Give the compositor a moment to finish reinitializing output buffers.
-        time.sleep(1)
-        ipc('redraw', owner=owner)
-        return 0
     if args.watch:
         instance, pid, token = args.watch
         return watch({'id': instance, 'pid': int(pid), 'token': token})
     with guard('entry') as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
+        if args.resume:
+            return resume()
         return fallback() if args.recover else lock(args.sleep)
 
 

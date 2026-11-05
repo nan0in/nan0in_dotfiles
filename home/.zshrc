@@ -368,3 +368,6 @@ case ":$PATH:" in
   *) export PATH="/home/nan0in/.stepcode/agent/bin:$PATH" ;;
 esac
 # stepcode end
+
+# ICT native HarmonyOS toolchain (user-requested setup)
+[ -r /mnt/d/ICT-dev-env/env.sh ] && source /mnt/d/ICT-dev-env/env.sh

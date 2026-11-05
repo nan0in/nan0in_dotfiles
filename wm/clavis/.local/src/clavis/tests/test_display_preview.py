@@ -145,6 +145,36 @@ class PreviewContracts(unittest.TestCase):
         rows=config.status(dict(main=str(self.main)))['outputs']
         self.assertEqual(next(row for row in rows if row['identifier']=='DP-1')['settings']['scale'],1.25)
 
+    def test_layout_preview_keeps_equivalent_refresh_rate_formats(self):
+        for index,mode in enumerate(('1920x1080@59.9510','1920x1080@60')):
+            with self.subTest(mode=mode):
+                for row in self.state.values():
+                    row['modes'][0]['refresh_rate']=round(preview.parse_mode(mode)['refresh']*1000)
+                self.initial=copy.deepcopy(self.state)
+                request=self.request()
+                settings=request['outputs'][0]['settings']
+                settings.update(mode=mode,scale=1,position=dict(x=0,y=180+index*60))
+                before_file=(self.directory/'clavis/outputs.kdl').read_bytes()
+                state=self.start(request)
+                self.assertEqual(state['phase'],'confirming',state)
+                self.assertEqual(self.state['DP-1']['logical']['y'],settings['position']['y'])
+                self.assertEqual((self.directory/'clavis/outputs.kdl').read_bytes(),before_file)
+                preview.run(dict(operation='keep',token=self.token))
+                state=self.until('kept','reverted')
+                self.assertEqual(state['phase'],'kept',state)
+                rows=config.status(dict(main=str(self.main)))['outputs']
+                saved=next(row for row in rows if row['identifier']=='DP-1')['settings']
+                self.assertEqual(saved['mode'],mode)
+                self.assertEqual(saved['position'],settings['position'])
+                self.finish();self.token=None
+
+    def test_mode_verification_checks_resolution_and_refresh_rate(self):
+        for mode,expected in (('1920x1080@59.9510',True),('1920x1080',True),
+                              ('1920x1080@59.950',False),('1920x1080@60',False),
+                              ('1280x720@59.951',False)):
+            with self.subTest(mode=mode):
+                self.assertEqual(preview.verified(dict(mode=mode),self.state['DP-1']),expected)
+
     def test_partial_failure_and_last_output(self):
         self.fail_mode=True
         self.assertEqual(self.start()['phase'],'reverted')

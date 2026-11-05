@@ -24,7 +24,7 @@ def availability():
     runtime = Path(os.environ.get('XDG_RUNTIME_DIR', '/nonexistent'))
     return dict(schemaVersion=1, available=bool(command), running=(runtime / 'waywallen/display.sock').is_socket(),
                 command=command, title='', previewPath='', wallpaperId='', previewState='pending',
-                previewSource='', displays=[], error='')
+                previewSource='', transitionSource='', version='', displays=[], error='')
 
 
 def live_selection():
@@ -112,7 +112,8 @@ def item_preview(identifier, row):
     if is_video:
         path = cached_preview(identifier, media, True)
         if path:
-            return dict(title=name, previewPath=path, previewState='ready', previewSource='video-frame', wallpaperId=str(identifier))
+            return dict(title=name, previewPath=path, previewState='ready', previewSource='video-frame',
+                        transitionSource=path, wallpaperId=str(identifier))
     candidates = []
     if is_image:
         candidates.append((media, 'image'))
@@ -133,8 +134,12 @@ def item_preview(identifier, row):
         if candidate.is_file() and candidate.suffix.lower() in IMAGES:
             path = cached_preview(identifier, candidate, False)
             if path:
-                return dict(title=name, previewPath=path, previewState='ready', previewSource=origin, wallpaperId=str(identifier))
-    return dict(title=name, previewPath='', previewState='unavailable', previewSource='', wallpaperId=str(identifier))
+                # The original image gives the transition overlay a sharp old
+                # frame; cached previews are only 512px and visibly soft.
+                return dict(title=name, previewPath=path, previewState='ready', previewSource=origin,
+                            transitionSource=str(candidate), wallpaperId=str(identifier))
+    return dict(title=name, previewPath='', previewState='unavailable', previewSource='', transitionSource='',
+                wallpaperId=str(identifier))
 
 
 def status():
@@ -146,6 +151,17 @@ def status():
     database = data / 'waywallen/waywallen-v2.db'
     settings = tomllib.loads(path.read_text()) if path.is_file() else {}
     selected = live_selection()
+    if result['running'] or selected:
+        try:
+            reply = subprocess.check_output([
+                'busctl', '--user', '--timeout=1', 'get-property', 'org.waywallen.waywallen.Daemon',
+                '/org/waywallen/waywallen/Daemon', 'org.waywallen.waywallen.Daemon1', 'Version'
+            ], text=True, stderr=subprocess.DEVNULL, timeout=2)
+            fields = shlex.split(reply)
+            if len(fields) == 2 and fields[0] == 's':
+                result['version'] = fields[1]
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
     if selected:
         result['running'] = True
     selected = selected or str(settings.get('global', {}).get('last_wallpaper', ''))
@@ -164,7 +180,8 @@ def status():
             records[identifier] = row
     # Release the read transaction before decoding any image/video.
     previews = {identifier: item_preview(identifier, row) if row else
-                dict(title='', previewPath='', previewState='unavailable', previewSource='', wallpaperId=identifier)
+                dict(title='', previewPath='', previewState='unavailable', previewSource='',
+                     transitionSource='', wallpaperId=identifier)
                 for identifier, row in records.items()}
     result.update(previews[selected])
     result['displays'] = [dict(display=name, **previews[identifier]) for name, identifier in display_ids]

@@ -4,4 +4,5 @@ import qs.Services
 Item {
     OverviewWallpaper {}
     DesktopWallpaper {}
+    WaywallenTransition {}
 }

@@ -1,45 +1,28 @@
 # nan0in_dotfiles
 
 > [!IMPORTANT]
-> 已经重装3次Arch Linux，btrfs损坏直接repair修复好了一次
+> 已经重装4次Arch Linux，btrfs损坏直接repair修复好了一次 
+> 实时证明ext4+lvm是稳定且舒适的
 
 nan0in's dotfiles for Arch Linux — **Hyprland + KDE Plasma + niri/Clavis** 多桌面环境.
 使用 [GNU Stow](https://www.gnu.org/software/stow/) 管理配置文件，通过符号链接让 `$HOME` 下的文件直接指向此仓库，编辑即追踪。
 
 ## 目录
 
-- [快速安装](#快速安装)
-- [Stow 包结构](#stow-包结构)
-- [收集与管理配置文件](#收集与管理配置文件)
-- [依赖清单](#依赖清单)
-  - [桌面环境 (Hyprland)](#桌面环境-hyprland)
-  - [基础工具](#基础工具)
-  - [Shell](#shell)
-  - [终端](#终端)
-  - [tmux](#tmux)
-  - [编辑器 (Neovim)](#编辑器-neovim)
-  - [输入法](#输入法)
-  - [文件管理](#文件管理)
-- [niri + Clavis（迁移与使用教程）](#niri--clavis迁移与使用教程)
-- [ambxst (窗口装饰与面板)](#ambxst-窗口装饰与面板)
-- [配置说明](#配置说明)
-  - [Hyprland (窗口管理器)](#hyprland-窗口管理器)
-  - [Waybar (状态栏)](#waybar-状态栏)
-  - [Dunst (通知)](#dunst-通知)
-  - [Kitty (终端)](#kitty-终端)
-- [截图](#截图)
-- [常用软件](#常用软件)
-- [License](#license)
+- **系统**：Arch Linux，ext4 + LVM分区
+- **桌面**：[Niri Clavis](https://github.com/StatIndet/quickshell)
+- **输入 / 字体**：Fcitx5-Rime + 雾凇拼音 + Mozc；Maple Mono NF CN、霞鹜文楷。
 
 ## 快速安装
 
+首先安装好GNU Stow克隆仓库后进入根执行
+
 ```bash
-git clone git@github.com:nan0in/nan0in_dotfiles.git ~/projects/nan0in_dotfiles
-cd ~/projects/nan0in_dotfiles
+git clone git@github.com:nan0in/nan0in_dotfiles.git 
 bash install.sh
 ```
 
-脚本会把 `config`、`fcitx5`、`home` 三个包 stow 到 `$HOME`，并从 `.zshrc.secrets.example` 生成 `~/.zshrc.secrets`（填入你的 API key 等敏感值）。
+脚本会把 `config`、`fcitx5`、`home` 三个包 stow 到 `$HOME`，并从 `.zshrc.secrets.example` 生成 `~/.zshrc.secrets`（填入你的 API key）
 
 > `theme/` 包含 SDDM/grub 主题，需要 root 权限手动安装，不在脚本范围内。
 
@@ -53,6 +36,8 @@ bash install.sh status               # 查看各包链接状态
 bash install.sh list                 # 列出所有可用包
 bash install.sh --dry-run install    # 预览将要执行的操作
 ```
+
+默认安装不下载依赖、不改系统主题、不启动或切换桌面。
 
 ## Stow 包结构
 
@@ -115,39 +100,6 @@ config/.config/
 
 > **冲突处理**：当目标文件已存在时，可手动删除或使用 `--adopt` + git 操作处理。
 
-## 依赖清单
-
-### 桌面环境 (Hyprland)
-
-```bash
-# 窗口管理器 & 核心组件
-sudo pacman -S hyprland xdg-desktop-portal-hyprland qt5-wayland qt6-wayland
-
-# 状态栏 & 应用启动器
-sudo pacman -S waybar wofi
-
-# 通知守护进程
-sudo pacman -S dunst libnotify
-
-# 壁纸管理
-sudo pacman -S swww
-
-# 截图 & 批注
-sudo pacman -S grim slurp swappy
-
-# 剪贴板管理
-sudo pacman -S wl-clipboard cliphist
-
-# 锁屏 & 登出界面
-sudo pacman -S hyprlock wlogout
-
-# 亮度 / 音量控制
-sudo pacman -S brightnessctl pamixer
-
-# 网络 & 蓝牙托盘
-sudo pacman -S network-manager-applet blueberry bluetuith
-```
-
 ### 基础工具
 
 ```bash
@@ -172,22 +124,15 @@ sudo pacman -S eza zoxide
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-#### 启动语录（中英日 / 计算机 / 网安，离线）
+#### 启动语录
 
 `home/` 包包含 `~/.local/bin/shell-quote`；新旧文库统一由 `config/` 包管理，
 存放在 `~/.config/fortune/`。安装或重新 stow `home config` 后，新交互式
 zsh 启动时使用本地语录，保留 piano 字符画、fastfetch 和 lolcat；不发起网络请求。
 需要 Python 3，以及上面的 `fortune-mod cowsay lolcat fastfetch`。
 
-在 zsh 中直接运行 `fortune` 也按 `~/.config/fortune/settings.json` 的权重抽取本地句库；显式传入参数时
+在 shell 中直接运行 `fortune` 也按 `~/.config/fortune/settings.json` 的权重抽取本地句库；显式传入参数时
 保持系统 fortune 的行为（例如 `fortune /usr/share/fortune/computers`）。
-
-原系统 `/usr/share/fortune` 的 **45 组文库**也完整保存在
-`~/.config/fortune/legacy/`（含原始文本、索引、`COPYING.txt` 和校验清单），
-不覆盖或删除系统原文件。使用 `fortune ~/.config/fortune/legacy` 可抽取旧文库，
-新机器 stow `home config` 后同样可用。旧文库沿用上游许可，不适用本仓库 MIT 许可。
-This product includes software developed by the University of California,
-Berkeley and its contributors.
 
 - 来源：[一言官方句库](https://github.com/hitokoto-osc/sentences-bundle)。
 - 抽取权重：英语计算机 25%、英语网安 20%、心理学 2%、日语 20%、中文 ACG 23%、中文文学 / 诗词 5%、旧文库 5%。
@@ -206,12 +151,6 @@ python3 scripts/update-extra-fortunes.py
 ```
 
 缺少本地句库时回退到系统 fortune；缺少新脚本时保留原启动显示逻辑。
-
-新增句库在 `~/.config/fortune/extra/`：计算机 812 条、安全相关 64 条、心理学 12 条、日语谚语 70 条。
-日语条目带假名和英语释义。心理学仅少量上游署名荣格的引言，署名未逐条考证，不作专业建议。
-英语俚语来自历史 Jargon File 4.2.2，安全库另含旧技术文库的关键词精选，不作现行技术指南。
-原始来源、许可和 SHA-256 在 `extra/sources/`、`extra/manifest.json` 中保留，第三方内容不统一改授 MIT。
-详见 `config/.config/fortune/extra/README.md`。
 
 ```bash
 ~/.local/bin/shell-quote --list
@@ -341,9 +280,97 @@ bash Miniforge3-$(uname)-$(uname -m).sh
 yay -S go-musicfox
 ```
 
-## 配置说明
+# 配置说明
 
-### Hyprland (窗口管理器)
+### 个人定制功能
+
+| 配置 | 功能 |
+|---|---|
+| [Herdr](config/.config/herdr/config.toml) | Dracula 主题、tmux 风格分屏与 Alt 窗格导航 |
+| [IDA 主题](home/.local/share/ida-theme/) | Dracula 配色、Maple Mono 字体定制 |
+| [Neovim](config/.config/nvim/lua/) | Markdown 渲染、公式预览、图片粘贴、200 列阅读区、F5 编译、翻译、Conform 格式化、tmux 联动 |
+| [Yazi](config/.config/yazi/) | Git 状态、Starship、圆角边框、压缩包预览及 WPS/VLC/浏览器打开规则 |
+| [tmux](home/.tmux.conf) | tmux-fzf、Vim 窗格导航、自定义 Alt 快捷键 |
+| [Shell](home/.zshrc) | Yazi 退出同步目录、代理切换、uv/venv 与个人工具入口 |
+| [Zen 外观](config/.config/zen-clavis/) | 透明侧栏、Clavis 配色联动；仅外观配置，不包含浏览数据 |
+
+### 桌面
+
+目前使用 Niri的clavis
+正常登录原 **Niri** 项即使用 Clavis；不新增会话入口或自定义 PATH 命令。
+由 `scripts/setup-clavis.sh` 的冲突检查安装流程管理。
+
+本仓库使用的私有 niri compositor 补丁单独发布为 fork：
+
+- [nan0in-niri-edge](https://github.com/nan0in/nan0in-niri-edge)（基于 [StatIndet/niri-edge](https://github.com/StatIndet/niri-edge)）
+- 修改点 / 参考 / 原项目：[NAN0IN.md](https://github.com/nan0in/nan0in-niri-edge/blob/nan0in/NAN0IN.md)
+- 上游 niri：[YaLTeR/niri](https://github.com/YaLTeR/niri)
+- 本仓库内的固定来源、补丁与 systemd drop-in：`wm/niri-edge/`
+
+- [完整入门与使用手册（网页版）](wm/clavis/docs/START-HERE.html)
+- [安装总览](wm/clavis/README.md)
+- [配置结构、覆盖顺序和定制入口](wm/clavis/docs/CONFIGURATION.md)
+- [当前全部快捷键](wm/clavis/docs/KEYBINDINGS.md)
+
+已按个人选择恢复 Super+L 锁屏、Super+J 布局显示切换，方向键为主导航。
+
+### 输入法
+
+[Fcitx5 Rime / 中州韵](https://github.com/fcitx/fcitx5-rime) + 雾凇拼音 `rime_ice` + blog-dark 主题（Tokyo Night 毛玻璃磨砂暗色）
+
+<img width="822" height="88" alt="fcitx5" src="https://github.com/user-attachments/assets/a443702c-10c0-497e-85aa-71b569a378a5" />
+
+### tmux
+
+![tmux](https://github.com/user-attachments/assets/55f1aab9-9410-4d43-baa1-43b8adfee067)
+
+### Neovim (LazyVim)
+
+- antigravity for vibe coding
+- opencode / oh-my-opencode / codex
+- cc-switch 配色切换
+
+<img width="2559" height="1525" alt="nvim" src="https://github.com/user-attachments/assets/66219859-57b6-4cb9-ba96-98dc43703fc5" />
+
+<img width="2560" height="533" alt="nvim-status" src="https://github.com/user-attachments/assets/00cf4ff4-967d-4332-902b-11a197449254" />
+
+## Kitty (终端模拟器)
+
+- 主配置：`kitty/kitty.conf`
+- 主题变体：
+  - `dracula.conf` — Dracula 配色
+  - `translucent.conf` — 半透明背景
+  - `opaque.conf` — 不透明背景
+  - `dank-tabs.conf` — Dank Neon 标签页主题
+  - `dank-theme.conf` — Dank Neon 配色
+  - `background.conf` — 独立背景配置
+  - `diff.conf` — diff 高亮配色
+Shell: oh-my-zsh + powerlevel10k，字体: [Maple Mono NF CN](https://github.com/nan0in/maple-font/releases/tag/v1780677570) + [LXGW WenKai / 霞鹜文楷](https://github.com/lxgw/LxgwWenKai)
+
+## 常用软件
+
+| 工具 | 用途 |
+|---|---|
+| wps-office | 替代 Microsoft Office |
+| draw.io+[exclidraw](https://github.com/excalidraw/excalidraw) | 绘图 |
+| drawpen | 快速批注 |
+| goldendict+[kd](https://github.com/Karmenzind/kd) | 字典与快速终端字典 |
+| IMHEX | 十六进制编辑器 (类 010editor) |
+| yazi | 文件管理 |
+| btop | 进程管理 |
+| VLC | 视频播放 |
+| [go-musicfox](https://github.com/go-musicfox/go-musicfox) | 命令行音乐 |
+| xiling vivado | FPGA 开发 |
+| [思源笔记](https://github.com/siyuan-note/siyuan)| 主笔记软件| 
+| meld | 文件diff工具 |
+| zen browser | 更加激进，界面和UI美观并且实用的浏览器|
+| Zotero | 文献管理，与浏览器联动|
+| 1password| 密码管理|
+| nautilus | 默认文件管理|
+
+# 已弃用 
+
+## Hyprland (窗口管理器) 目前已弃用，可用但版本过时
 
 配置文件入口为 `hyprland.conf`，按顺序加载各模块：
 
@@ -370,46 +397,55 @@ hyprland.conf
 - **托盘恢复**：`SUPER + SHIFT + B`（执行 `~/.config/hypr/scripts/recover-tray.sh`）
 - 更多快捷键见 `conf.d/60-binds.conf`
 
-### Waybar (状态栏)
 
-- 配置：`waybar/config`
-- 样式：`waybar/style.css`（Catppuccin Mocha 配色）
-- 自定义模块：
-  - `scripts/playerctl/playerctl.sh` — 媒体播放控制
-  - `scripts/wlrecord.sh` — 录屏状态指示
 
-### Dunst (通知)
-
-- 主配置：`dunstrc`
-- 主题切换：`dunstrc.d/` 下的 Catppuccin 四变体（Latte / Frappe / Macchiato / Mocha）
-- Hyprland 子地图通知：`dunstrc.d/00-hyprland-keybind-submap.conf`
-
-### Kitty (终端)
-
-- 主配置：`kitty/kitty.conf`
-- 主题变体：
-  - `dracula.conf` — Dracula 配色
-  - `translucent.conf` — 半透明背景
-  - `opaque.conf` — 不透明背景
-  - `dank-tabs.conf` — Dank Neon 标签页主题
-  - `dank-theme.conf` — Dank Neon 配色
-  - `background.conf` — 独立背景配置
-  - `diff.conf` — diff 高亮配色
-
-## ambxst (窗口装饰与面板)
+### ambxst (窗口装饰与面板)
 
 [ambxst](https://github.com/Axenide/Ambxst) 是基于 Quickshell 构建的 Hyprland 桌面面板，提供：
 - 毛玻璃液态窗口装饰
 - 配色方案预设切换
 - 工作区管理、启动器、系统托盘
 
-本仓库保留一份可直接安装的魔改源码，同时把魔改版单独发布为 fork：
+本仓库保留一份可直接安装的魔改源码，同时把魔改版单独发布为 fork——目前是旧版
 
 - 独立 fork：[nan0in-ambxst](https://github.com/nan0in/nan0in-ambxst)
 - 修改点 / 参考 / 原项目：[NAN0IN.md](https://github.com/nan0in/nan0in-ambxst/blob/nan0in/NAN0IN.md)
 - 上游原项目：[Axenide/Ambxst](https://github.com/Axenide/Ambxst)
 
-### 仓库中的 ambxst 文件
+
+#### 桌面环境 (Hyprland)
+
+```bash
+# 窗口管理器 & 核心组件
+sudo pacman -S hyprland xdg-desktop-portal-hyprland qt5-wayland qt6-wayland
+
+# 状态栏 & 应用启动器
+sudo pacman -S waybar wofi
+
+# 通知守护进程
+sudo pacman -S dunst libnotify
+
+# 壁纸管理
+sudo pacman -S swww
+
+# 截图 & 批注
+sudo pacman -S grim slurp swappy
+
+# 剪贴板管理
+sudo pacman -S wl-clipboard cliphist
+
+# 锁屏 & 登出界面
+sudo pacman -S hyprlock wlogout
+
+# 亮度 / 音量控制
+sudo pacman -S brightnessctl pamixer
+
+# 网络 & 蓝牙托盘
+sudo pacman -S network-manager-applet blueberry bluetuith
+```
+
+
+#### 仓库中的 ambxst 文件
 
 | 路径 | 内容 |
 |---|---|
@@ -417,7 +453,7 @@ hyprland.conf
 | `config/.config/ambxst/` | 用户运行时配置 |
 | `config/.config/ambxst/presets/nan0in_liquid/` | 当前 Liquid Glass 预设 |
 
-### 魔改内容（摘要）
+#### 魔改内容（摘要）
 
 - **主题系统**：GTK / Qt / cursor / icon 主题字段与 ThemePanel 控件
 - **启动器**：内置计算器 `=` 与单位转换 `cv` 标签页、工具菜单和 IPC
@@ -442,83 +478,31 @@ cd ~/.local/src/ambxst && bash install.sh
 
 dotfiles 内置源码与 fork 的 `nan0in` 分支核心源码保持同步；不 clone fork 也能直接安装。
 
+
+#### Waybar (状态栏)
+
+- 配置：`waybar/config`
+- 样式：`waybar/style.css`（Catppuccin Mocha 配色）
+- 自定义模块：
+  - `scripts/playerctl/playerctl.sh` — 媒体播放控制
+  - `scripts/wlrecord.sh` — 录屏状态指示
+
+#### Dunst (通知)
+
+- 主配置：`dunstrc`
+- 主题切换：`dunstrc.d/` 下的 Catppuccin 四变体（Latte / Frappe / Macchiato / Mocha）
+- Hyprland 子地图通知：`dunstrc.d/00-hyprland-keybind-submap.conf`
+
+### 截图
+
+![](assets/hypr.png)
+
 ### 预设切换
 
 在 ambxst 面板中 `SUPER+SHIFT+C` → 选择预设。当前预设保存在 `~/.config/ambxst/presets/active_preset`。
 
-## 截图
 
-### 桌面 (Hyprland+ambxst)
+# License
 
-![](assets/hypr.png)
+MIT（Clavis 源码遵循其 GPL-3.0 许可证；第三方一言句库、转换数据和其他文库见各自来源与许可说明）。
 
-### 桌面 (KDE Plasma)
-
-终端: kitty，Shell: oh-my-zsh + powerlevel10k，字体: [Maple Mono NF CN](https://github.com/nan0in/maple-font/releases/tag/v1780677570) + [LXGW WenKai / 霞鹜文楷](https://github.com/lxgw/LxgwWenKai)
-
-### 输入法
-
-[Fcitx5 Rime / 中州韵](https://github.com/fcitx/fcitx5-rime) + 雾凇拼音 `rime_ice` + blog-dark 主题（Tokyo Night 毛玻璃磨砂暗色）
-
-<img width="822" height="88" alt="fcitx5" src="https://github.com/user-attachments/assets/a443702c-10c0-497e-85aa-71b569a378a5" />
-
-### tmux
-
-![tmux](https://github.com/user-attachments/assets/55f1aab9-9410-4d43-baa1-43b8adfee067)
-
-### Neovim (LazyVim)
-
-- antigravity for vibe coding
-- opencode / oh-my-opencode / codex
-- cc-switch 配色切换
-
-<img width="2559" height="1525" alt="nvim" src="https://github.com/user-attachments/assets/66219859-57b6-4cb9-ba96-98dc43703fc5" />
-
-<img width="2560" height="533" alt="nvim-status" src="https://github.com/user-attachments/assets/00cf4ff4-967d-4332-902b-11a197449254" />
-
-## 常用软件
-
-| 工具 | 用途 |
-|---|---|
-| wps-office | 替代 Microsoft Office |
-| draw.io | 绘图 |
-| drawpen | 快速批注 |
-| goldendict | 字典 |
-| IMHEX | 十六进制编辑器 (类 010editor) |
-| yazi / ranger | 文件管理 |
-| btop | 进程管理 |
-| virt-manager + qemu/kvm | 虚拟机 |
-| VLC | 视频播放 |
-| [go-musicfox](https://github.com/go-musicfox/go-musicfox) | 命令行音乐 |
-| xiling vivado | FPGA 开发 |
-| [思源笔记](https://github.com/siyuan-note/siyuan)| 主笔记软件| 
-| meld | 文件diff工具 |
-
-## License
-
-MIT（Clavis 源码遵循其 GPL-3.0 许可证；第三方一言句库、转换数据和旧 fortune 文库见各自来源与许可说明）。
-
-## niri + Clavis（迁移与使用教程）
-
-正常登录原 **Niri** 项即使用 Clavis；不新增会话入口或自定义 PATH 命令。
-旧 Hyprland/Ambxst 和原 niri 个人配置保留。此包不纳入主 install.sh 默认 Stow 列表，
-由 `scripts/setup-clavis.sh` 的冲突检查安装流程管理。
-
-本仓库使用的私有 niri compositor 补丁也单独发布为 fork：
-
-- [nan0in-niri-edge](https://github.com/nan0in/nan0in-niri-edge)（基于 [StatIndet/niri-edge](https://github.com/StatIndet/niri-edge)）
-- 修改点 / 参考 / 原项目：[NAN0IN.md](https://github.com/nan0in/nan0in-niri-edge/blob/nan0in/NAN0IN.md)
-- 上游 niri：[YaLTeR/niri](https://github.com/YaLTeR/niri)
-- 本仓库内的固定来源、补丁与 systemd drop-in：`wm/niri-edge/`
-
-- [完整入门与使用手册（网页版）](wm/clavis/docs/START-HERE.html)
-- [wrong.md 处理记录](wm/clavis/docs/WRONG-FIXES.md)
-- [安装总览](wm/clavis/README.md)
-- [登录、日常使用、排障和回退](wm/clavis/docs/USAGE.md)
-- [配置结构、覆盖顺序和定制入口](wm/clavis/docs/CONFIGURATION.md)
-- [与个人 Ambxst/Hyprland 的完整对照](wm/clavis/docs/MIGRATION-FROM-AMBXST.md)
-- [当前全部快捷键](wm/clavis/docs/KEYBINDINGS.md)
-
-已按个人选择恢复 Super+L 锁屏、Super+J 布局显示切换，方向键为主导航。
-niri 的列布局与 Hyprland dwindle/master/monocle 不一一对应；实际调整、
-保留组件和待主会话验收项均在迁移文档中单独说明。

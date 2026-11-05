@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=SiYuan
+Name[zh_CN]=思源笔记
+Comment=Privacy-first personal knowledge management system
+# Avoid the XWayland Caps Lock state-sync path; keep Chinese input via text-input-v3.
+# Scope environment changes to SiYuan, not QQ or other X11 applications.
+Exec=/usr/bin/env -u GTK_IM_MODULE -u QT_IM_MODULE /usr/bin/siyuan --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3 %U
+Icon=siyuan
+Terminal=false
+Type=Application
+Categories=Office;
+MimeType=x-scheme-handler/siyuan;
+StartupWMClass=org.b3log.siyuan

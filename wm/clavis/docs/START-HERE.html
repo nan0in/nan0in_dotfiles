@@ -91,6 +91,15 @@ Qt 升级后需重新构建。源码来源、固定提交与许可证在 <code>w
 <li>修改即时生效并保存，下次登录保留；应用、文件、剪贴板和计算器共用这个位置。</li>
 </ul>
 <p>可直接打开该设置页：<code>qs -c clavis ipc call control-center open general.spotlight</code>。</p>
+<h3 id="_1">搜索中的命令提示</h3>
+<ul>
+<li>空输入框提示 <strong>输入 / 查看命令</strong>；输入 <code>/</code> 会直接展开命令列表，继续输入可筛选。</li>
+<li><strong>↑ / ↓</strong> 选择，<strong>Tab</strong> 补全命令名，<strong>Enter</strong> 或点击执行；完整命令仍可直接回车。</li>
+<li>单位换算：<code>/convert 1 km to m</code> 或 <code>/unit 10 kg to lb</code>，与 <code>/calc</code> 共用计算器。</li>
+<li>其他常用入口：<code>/emoji</code> 表情、<code>/files</code> 文件、<code>/clipboard</code> 剪贴板、<code>/settings</code> 设置。</li>
+<li>列表显示命令别名；仅应用／剪贴板模式可用的命令会注明范围。未知命令不执行动作。</li>
+<li>已进入计算器、Emoji 等工具后，输入作为工具内容处理；按 Esc 返回后再输入其他命令。</li>
+</ul>
 <p>单独轻按 Super 的原生实现已安装到私有 niri-edge，<strong>下次正常 Niri 登录生效</strong>。
 松开时才触发，组合键、鼠标操作、长按与锁屏状态不触发；保留 <code>Super+Space</code> 备用。
 设置页可填 <code>Mod</code>／<code>Super</code>，保存为 <code>Super_L</code>，绑定仍可修改／删除，不使用全局监听服务。
@@ -102,7 +111,7 @@ Qt 升级后需重新构建。源码来源、固定提交与许可证在 <code>w
 qs -c clavis ipc call control-center open general.bar
 journalctl --user -u clavis-shell.service -b -n 100 --no-pager
 </code></pre>
-<h3 id="_1">悬停工具与通知恢复</h3>
+<h3 id="_2">悬停工具与通知恢复</h3>
 <p>拱石设为悬停打开“工具”后，横向为 7 列 × 2 行，侧边为 2 列 × 7 行。
 方向键按网格移动，Enter 执行。也可用 <code>qs -c clavis ipc call keystone tools</code> 开关工具。</p>
 <table>
@@ -123,7 +132,7 @@ journalctl --user -u clavis-shell.service -b -n 100 --no-pager
 </tr>
 <tr>
 <td>截图</td>
-<td>打开截图模式菜单，由 niri/grim 捕获，再交给 <strong>Satty</strong> 编辑标注；菜单可手动选 Spectacle</td>
+<td>区域截图使用 Clavis 全屏框选：高对比十字（白线黑边）与贯穿参考线；松开后 Space／Enter 保存并复制、Ctrl+C 仅复制、E 用 <strong>Satty</strong> 编辑、P 切换指针、Esc 取消；延迟选区、窗口／全屏仍走 niri（延迟选区冻结画面以保留已展开菜单），Clavis 未运行或框选不可用时自动回退到 niri 截图 UI；菜单可选 Spectacle 及可选的 grabit PixPin 风格钉图／标注</td>
 </tr>
 <tr>
 <td>截图文件夹</td>
@@ -146,15 +155,21 @@ journalctl --user -u clavis-shell.service -b -n 100 --no-pager
 <td>打开镜像预览窗口，点击播放才启动摄像头；关闭即停，无录制、麦克风或上传</td>
 </tr>
 <tr>
-<td>原有取色、视频/GIF/麦克风/系统声音录制</td>
+<td>取色器</td>
+<td>冻结当前屏幕后移动取色；放大镜实时显示 HEX 与 RGB，单击复制 HEX，Esc 取消。取色后卡片可预览颜色并再次复制 HEX／RGB</td>
+</tr>
+<tr>
+<td>视频/GIF/麦克风/系统声音录制</td>
 <td>保留，仍使用既有录制服务</td>
 </tr>
 </tbody>
 </table>
-<p>OCR／二维码只临时保存框选图像，结束即删除；复制结果可能进入你已启用的剪贴板历史。
+<p>取色器只在本机临时保存一张截图，采样结束即删除，不上传；单击取色后默认复制 HEX，
+可在结果卡片中复制 RGB。取色期间键盘焦点由全屏遮罩接管，Esc／右键随时取消。
+OCR／二维码只临时保存框选图像，结束即删除；复制结果可能进入你已启用的剪贴板历史。
 工具运行错误写入 <code>~/.local/state/clavis/desktop-tools.log</code>。
 相应可选依赖为 libqalculate、slurp、grim、tesseract、英语／简体中文识别数据、
-zbar、xdg-user-dirs、Qt Multimedia；本机均已存在，本轮未全局安装依赖。
+zbar、xdg-user-dirs、Qt Multimedia、Pillow；本机均已存在，本轮未全局安装依赖。
 镜子窗口和默认关闭状态已验证；真实摄像头画面未在本轮开启或截图保存。</p>
 <p>通知提示最多展开 7 秒后恢复拱石，短通知遵循更短的客户端超时。
 长通知／永久通知只收起临时展示，不清空历史、不标记已读，也不提前关闭客户端通知。
@@ -167,7 +182,7 @@ zbar、xdg-user-dirs、Qt Multimedia；本机均已存在，本轮未全局安�
 <ul>
 <li><strong>设置 → 主题 → 配色来源</strong>：强调色或壁纸；默认 Dracula 紫，不必替换动态壁纸。</li>
 <li><strong>设置 → 壁纸 → 桌面壁纸管理器</strong>：可选 Waywallen / Quickshell / awww；Waywallen 预览、管理和取色仍保留，<code>Super+Ctrl+Shift+W</code> 直达。</li>
-<li><strong>Print / Super+R</strong>：niri 截图后在 Satty 编辑；<strong>Shift+Print</strong> 打开延迟、全屏、鼠标和 Spectacle 可选菜单。</li>
+<li><strong>Print / Super+R</strong>：区域截图先进入 Clavis 全屏框选：高对比十字（白线黑边）与贯穿参考线；松开后按 Space／Enter 保存并复制、Ctrl+C 仅复制、E 交给 Satty 编辑、P 切换指针、Esc 取消；窗口／全屏截图仍由 niri 捕获。<strong>Shift+Print</strong> 打开延迟、全屏、鼠标、Spectacle 及 grabit PixPin 风格入口；其中「5 秒后选区」仍用 niri 截图 UI，会先冻结画面以保留已展开菜单。Clavis 未运行或框选不可用时自动回退到 niri 截图 UI。grabit 为可选 AUR 包（<code>paru -S grabit-bin</code>），未安装时菜单项只提示，不改变现有流程。源码更新后从 dotfiles 根目录运行 <code>./scripts/setup-clavis.sh install</code> 同步 niri 侧运行脚本；Shell QML 热加载不会更新该副本。</li>
 <li>Qt 控件改为 Material Dracula，Dolphin 单独同步深色配色和图标；GTK 与个人字体保留。</li>
 </ul>
 <p>详见 <a href="DESKTOP-INTEGRATION.md">桌面外观、动态壁纸和截图</a>。</p>
@@ -324,7 +339,7 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 卸载移除本安装链接和 niri drop-in，<strong>保留运行配置、所有个人设置、源码和依赖</strong>；不重启当前 niri。
 更多日志路径和细节见 <a href="USAGE.md">USAGE</a>、<a href="CONFIGURATION.md">CONFIGURATION</a>。</p>
 <p>官方 niri 配置说明：<a href="https://github.com/niri-wm/niri/wiki/Configuration%3A-Miscellaneous">环境与其他选项</a>。</p>
-<h2 id="_2">登录动画与蓝牙</h2>
+<h2 id="_3">登录动画与蓝牙</h2>
 <p>正常 Niri 登录时，先显示用户名书写动画，再加载完整 Clavis；面板真实就绪后淡出。
 这是独立的短生命周期 <code>clavis-startup.service</code>，不是新的登录 session；普通面板刷新不会重新播放。
 首次画面或主面板失败时均有超时回退，不用虚假百分比表示加载。
@@ -332,11 +347,11 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 <code>Modules/Startup/StartupCover.qml</code>。停用可屏蔽该用户 unit；登录继续正常进行。</p>
 <p>蓝牙若显示 rfkill 阻止，现在仍可点击开启：仅在你请求开启时解除蓝牙软锁，再启用适配器。
 不会在每次登录时强行打开蓝牙，不影响 Wi-Fi，也不绕过硬件开关。</p>
-<h3 id="_3">视频壁纸边缘绿线</h3>
+<h3 id="_4">视频壁纸边缘绿线</h3>
 <p>已确认本机 Waywallen 0.3.3 的 Vulkan 解码路径会在屏幕最右四列产生绿线。
 当前通过 Waywallen 的视频设置将硬件解码改为 <code>none</code>（软件兼容模式），保留原视频、分辨率、帧率及各屏选择。
 代价是 CPU 开销可能增加；以后驱动或渲染器修复后可在 Waywallen 设置里改回 <code>auto</code>。</p>
-<h2 id="_4">双屏扩展排列</h2>
+<h2 id="_5">双屏扩展排列</h2>
 <p>两个显示器的输出定义现由可编辑片段管理，不再因位于 personal-base 而只读。
 <strong>设置 → 常规 → 显示器 → 配置</strong> 可拖动矩形，调整左右／上下位置，再通过预览保留。
 当前外接在左、内置在右的实际布局及刷新率未被改变。迁移、备份与旧机器更新见
@@ -363,7 +378,7 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 已在带 QApplication／Fcitx 的隔离 niri 中验证两种样式取得安全锁、输入后进程存活，
 息屏再亮屏后锁仍安全；<strong>真实挂起／唤醒与密码认证尚待手动验收</strong>。
 测试没有读取密码、调用真实认证或令主会话睡眠，也未执行或预约关机。</p>
-<h3 id="_5">打开文件夹的回退顺序</h3>
+<h3 id="_6">打开文件夹的回退顺序</h3>
 <p>已按最新要求改为 <strong>系统默认（当前 Nautilus）→ Nautilus → Thunar → Dolphin</strong>。
 后几项仅在上一命令失败或缺失时回退；不改普通文件、网页或废纸篓关联。
 设置默认应用即可换入口，不用再修改源码。详细说明见 <a href="NAUTILUS.md">Nautilus 配置教程</a>。</p>
@@ -427,7 +442,7 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 </table>
 <p>各按钮悬停可查看说明，当前方案解释也显示在下方。
 算法参考 <a href="https://github.com/material-foundation/material-color-utilities/blob/main/dev_guide/creating_color_scheme.md">Material 配色文档</a>。</p>
-<h3 id="_6">模板源码与教程</h3>
+<h3 id="_7">模板源码与教程</h3>
 <p><strong>设置 → 高级 → Matugen 模板 → 代码图标</strong>：查看输入路径、输出路径、生成后命令和实际模板全文。
 内容只读、可选中；不运行生成、不执行命令。仅读取可读、非目录、最多 256 KiB 的模板。
 读取失败保留明确错误，不显示旧模板内容。用户模板仍可用文件夹图标定位，在外部编辑器修改后重新查看。
@@ -438,12 +453,16 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 关闭后恢复指向个人主题。其他配置、插件等继续链接到原目录；选择器被手改时保留并报错。
 <code>YAZI_CONFIG_HOME</code> 已接入 profile 和 Shell，<strong>新终端／下次登录</strong>使用该 overlay；已有终端需重新打开。
 不会为验证改变你当前 Kitty/Yazi 模板开关，也不把过去无备份的其他模板覆盖宣称为可恢复。</p>
+<p>GTK 模板写入 <code>~/.config/gtk-4.0/gtk.css</code>，Nautilus 等 GTK4／libadwaita 应用会跟随 Matugen 配色。
+GTK4 只在应用启动时读取用户 CSS，切换主题后需重新打开 Nautilus；启用前先备份原 <code>gtk.css</code>。</p>
+<p><code>icons</code> 模板维护继承 Tela 系列的 <code>Tela-Matugen</code> 图标主题 overlay，只替换文件夹图标的强调色；
+当前图标主题不是 Tela 系列时跳过。切换配色后同样需要重新打开 Nautilus，关闭模板会恢复原 Tela 主题。</p>
 <h3 id="dock">原生最小化时显示 Dock</h3>
 <p>启用 Dock 自动隐藏时，应用发出原生最小化请求，会让其所在屏幕的 Dock 显示约 2.5 秒。
 鼠标移入可继续点击恢复，离开后仍沿用原有隐藏延迟；关闭自动隐藏时 Dock 本来就显示。
 不改变焦点、不移动到隐藏工作区。按你后续澄清，最小化窗口保留在 Dock，点击 Dock 恢复；已清空此前两项自动折叠选择。
 不需要先点 Dock 才能最小化。应用没有最小化按钮时才使用 Dock 的最小化入口。</p>
-<h2 id="_7">可选：指定程序最小化后折叠（当前关闭）</h2>
+<h2 id="_8">可选：指定程序最小化后折叠（当前关闭）</h2>
 <p>入口：<strong>设置 → 常规 → 程序坞 → 折叠最小化程序</strong>。也可搜索“折叠最小化程序”直达。</p>
 <ol>
 <li>先打开目标程序，再打开对应开关；选过的程序退出后仍留在设置列表，可随时关闭策略。</li>
@@ -457,26 +476,26 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 <p>这是真实 niri-edge 最小化窗口的恢复列表，不是移动到 scratch 工作区、不结束或暂停程序，
 也不伪造应用自身的托盘菜单。原有“托盘图标常驻／折叠”选择继续独立生效。
 这是额外可选功能，按你澄清的需求已关闭自动折叠；不删除 Dock 固定项。</p>
-<h2 id="_8">窗口亮度、模糊与焦点微晕</h2>
+<h2 id="_9">窗口亮度、模糊与焦点微晕</h2>
 <p>设置 → 常规 → 特效 → <strong>窗口聚焦</strong>：背景模糊、未聚焦亮度降低（0–40%）、壁纸／自定义微晕颜色。
 默认降低 8%；新的 Niri 只降低窗口 RGB，不降低 alpha，所以透明背景与模糊保留。
 亮度降低和原生单 Super 需下次登录；微晕与模糊可在当前会话使用。
 壁纸微晕通过独立 Matugen dry-run 取色，不运行其他模板或 hooks；无预览时保留上次颜色。
 托管规则位于 <code>clavis/window-appearance.kdl</code>；个人最终覆盖仍写 <code>local.kdl</code>，手改托管规则会被保护。</p>
-<h2 id="_9">显示器复制／投影</h2>
+<h2 id="_10">显示器复制／投影</h2>
 <p>设置 → 常规 → 显示器 → 配置 → <strong>镜像／投影</strong>，选来源屏幕与目标屏幕，点“开始投影”。
 使用私有安装的 <a href="https://github.com/Ferdi265/wl-mirror">wl-mirror</a>，整屏复制并适配目标分辨率；
 不把输出坐标重叠冒充镜像，也不改已有扩展布局。停止、拔屏、锁屏会结束本次投影，不自动开机共享。
 投影包含来源屏幕的全部内容，打开隐私内容前请停止。
 已获准实测 eDP-1 → HDMI-A-1 约 5 秒，真实客户端位于外接屏，停止后布局不变，未保存截图。</p>
-<h2 id="_10">默认锁屏与壁纸切回</h2>
+<h2 id="_11">默认锁屏与壁纸切回</h2>
 <p>默认锁屏有静态背景兜底：Waywallen 预览 → Clavis 静态背景 → 个人 banner。
 没有静态预览的视频仍保留原动态配置；锁屏使用兜底图而不是黑色视频表面。
 图片加载不再阻塞认证 UI，快照超过 1.2 秒未就绪也显示锁屏内容。
 这不改变 PAM；真实挂起→唤醒→密码登录仍按你要求稍后验收。
 Waywallen 切回会请求 Resume；启动失败可重试，元数据读取失败不会把已安装后端误判为缺失。
 刷新后真实 Shell 的 Quickshell → Waywallen 往返已验证，返回原配置且其他偏好不变，无截图。</p>
-<h2 id="_11">本次验证与备份</h2>
+<h2 id="_12">本次验证与备份</h2>
 <p>新增源码与 profile 修改均先备份／比对，不覆盖并发个人更改。备份根目录：
 <code>/home/nan0in/.local/state/clavis/remaining-20261022-185240/</code>。
 原 niri 二进制／清单、GTK 设置、Dock 自动折叠选择等在其 <code>deployment-before/</code>，
@@ -526,4 +545,21 @@ Qt 翻译目录编译、已有 i18n_manager_tests 1/1、scoped check 均通过�
 2 个 QML 文件有 <strong>1 条 advisory warning</strong>，日志：
 <code>/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/quality/qml-lint.log</code>。
 仅刷新 Clavis，Niri 和已打开应用未重启；配置和修复前源码备份位于 <code>/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/before/</code>。</p>
+<h2 id="2026-10-24">窗口动画与默认浮动（2026-10-24）</h2>
+<p>已参考 Nyxuri 的原生动画参数：开／关窗口 150 ms，移动、缩放及概览采用弹簧。
+已按后续澄清恢复原先的新窗口布局规则，撤销全局默认浮动及新增尺寸默认值；当前窗口不被重排。
+<code>Super+Shift+V</code> 随时切换当前窗口浮动／平铺。
+原有应用规则和 <code>local.kdl</code> 优先；设置、热键、显示器和 Dock 策略保留。
+配置位于 <code>~/.config/niri-clavis/desktop-motion.kdl</code>，完整分析与定制见 <a href="NYX-MOTION.md">NYX-MOTION.md</a>。</p>
+<p>Quickshell 空壁纸切回 Waywallen 后出现“请选择壁纸或使用强调色”的遗留提示已修复：
+即使回到同一图片路径也重新生成配色，并清除上一后端的错误。</p>
+<h3 id="_13">整桌面上下切换</h3>
+<p>这是 Niri 的工作区切换，不是把每个窗口分别移动。你现有的入口：</p>
+<ul>
+<li><code>Super+滚轮上／下</code>：上／下工作区，带 150 ms 冷却。</li>
+<li><code>Super+PageUp／PageDown</code>：上／下工作区。</li>
+<li><code>Super+Tab</code>：进入／退出概览。</li>
+</ul>
+<p>参考项目使用相同的 Super+滚轮操作；<code>workspace-switch</code> 弹簧动画提供整屏上下滑动效果。
+本机已保留这套动画，不改现有快捷键。外接多屏时这是当前聚焦显示器的工作区切换，不是所有显示器强制同步切换。</p>
 </body></html>

@@ -366,6 +366,9 @@ Singleton {
             return false;
         if (value === "awww" && !root.canUseAwww)
             return false;
+        if (value === "waywallen" && ["none", "fade", "disc", "random"].indexOf(
+                    PersonalizationConfig.wallpaperTransitionType) === -1)
+            PersonalizationConfig.setWallpaperTransitionType("disc");
         PersonalizationConfig.setDesktopWallpaperBackend(value);
         return true;
     }

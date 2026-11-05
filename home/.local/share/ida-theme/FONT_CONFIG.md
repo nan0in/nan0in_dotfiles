@@ -16,7 +16,7 @@ IDA 的字体设置分为两部分：
 
 ## 解决方案
 
-已在 `~/ida_theme/user.css` 中添加全局字体设置：
+已在 `~/.local/share/ida-theme/user.css` 中添加全局字体设置：
 
 ```css
 /* 全局字体设置 */
@@ -46,7 +46,7 @@ QWidget, QPushButton, QLabel, QTabBar::tab {
 
 ## 自定义字体大小
 
-如果需要调整菜单栏字体大小，编辑 `~/ida_theme/user.css`：
+如果需要调整菜单栏字体大小，编辑 `~/.local/share/ida-theme/user.css`：
 
 ```css
 QMenuBar, QMenu {
@@ -56,7 +56,7 @@ QMenuBar, QMenu {
 
 ## 备注
 
-- 由于使用符号链接，修改 `~/ida_theme/user.css` 会自动同步到 IDA
+- 由于使用符号链接，修改 `~/.local/share/ida-theme/user.css` 会自动同步到 IDA
 - 修改后需要重启 IDA 才能看到效果
 - 如果字体仍未生效，检查系统是否正确安装了 Maple Mono 字体
 

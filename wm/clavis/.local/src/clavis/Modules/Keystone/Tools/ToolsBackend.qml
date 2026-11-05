@@ -1,6 +1,4 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import qs.Common
 import qs.Services
 
@@ -24,38 +22,15 @@ Item {
         return ApplicationService.launchCommand(command);
     }
 
-    function pickColor() {
-        if (colorPickerProcess.running)
-            return;
-
-        colorPickerProcess.running = true;
-    }
-
-    function finishColorPicker(output, exitCode, errorText) {
-        let color = "";
-        try {
-            const picked = JSON.parse(String(output || "").trim());
-            if (picked && Array.isArray(picked.rgb) && picked.rgb.length === 3) {
-                const channels = picked.rgb.map(value => {
-                    const channel = Math.round(Math.max(0, Math.min(1, Number(value) || 0)) * 255);
-                    return channel.toString(16).padStart(2, "0");
-                });
-                color = "#" + channels.join("");
-            }
-        } catch (error) {
-            console.warn("Could not parse niri pick-color output:", error);
-        }
-        // A cancelled pick is not an error and must leave the clipboard untouched.
-        if (color === "") {
-            if (exitCode !== 0 && String(errorText || "").trim() !== "")
-                NotificationManager.addLocal(qsTranslate("ToolsContent", "Color picker"), qsTr(
-                                                 "Tool failed; check the desktop tool log"), "");
-
-            return;
-        }
-        Quickshell.execDetached(["wl-copy", "--", color]);
-        NotificationManager.addLocal(qsTranslate("ToolsContent", "Color picker"), qsTr("Copied to clipboard")
-                                     + ": " + color, "");
+    function pickColor(screen) {
+        const status = ColorPickerService.open(screen);
+        if (status === "CAPTURING")
+            return true;
+        if (status === "BUSY")
+            return true;
+        NotificationManager.addLocal(qsTranslate("ToolsContent", "Color picker"), qsTr(
+                                         "Color picker is unavailable in this session"), "");
+        return false;
     }
 
     function startRecord(mode) {
@@ -81,26 +56,5 @@ Item {
 
     function stopAudio() {
         return AudioRecordingService.stop();
-    }
-
-    Process {
-        id: colorPickerProcess
-
-        // niri owns the picker under Wayland; hyprpicker only exists on Hyprland.
-        command: ["niri", "msg", "-j", "pick-color"]
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 && colorPickerStderr.text.trim() !== "")
-                console.warn("niri pick-color failed:", colorPickerStderr.text.trim());
-
-            backendRoot.finishColorPicker(colorPickerStdout.text, exitCode, colorPickerStderr.text);
-        }
-
-        stdout: StdioCollector {
-            id: colorPickerStdout
-        }
-
-        stderr: StdioCollector {
-            id: colorPickerStderr
-        }
     }
 }

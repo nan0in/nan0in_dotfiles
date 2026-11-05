@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Clavis.Niri
 import qs.Modules.Bar
+import qs.Modules.ColorPicker
 import qs.Modules.ControlCenter
 import qs.Modules.DesktopCards
 import qs.Modules.Dock
@@ -93,6 +94,8 @@ Item {
         LyricsTrackService.initialize();
         SystemIdentityService.initialize();
         WindowAppearanceService.initialize();
+        if (Quickshell.env("QT_QPA_PLATFORM") !== "offscreen")
+            PowerProfileService.initialize();
     }
 
     DisplayOverlays {}
@@ -129,6 +132,13 @@ Item {
     }
 
     RegionSelector {}
+
+    Loader {
+        active: ColorPickerService.active
+        sourceComponent: ColorPickerOverlay {
+            targetScreen: ColorPickerService.targetScreen
+        }
+    }
 
     SidebarHostWindow {
         id: sidebarHost
@@ -236,6 +246,85 @@ Item {
         }
         function toggle(): void {
             ShortcutMapService.toggle();
+        }
+    }
+
+    IpcHandler {
+        target: "color-picker"
+
+        function open(screenName: string): string {
+            return ColorPickerService.open(screenName !== "" ? ({
+                                                                    "name": screenName
+                                                                }) : null);
+        }
+
+        function close(): string {
+            return ColorPickerService.close();
+        }
+
+        function pick(): string {
+            return ColorPickerService.pick();
+        }
+
+        function sample(x: string, y: string): string {
+            ColorPickerService.setPointer(Number(x) || 0, Number(y) || 0);
+            return "OK";
+        }
+
+        function state(): string {
+            return JSON.stringify({
+                                      "phase": ColorPickerService.phase,
+                                      "screen": ColorPickerService.targetScreenName,
+                                      "width": ColorPickerService.imageWidth,
+                                      "height": ColorPickerService.imageHeight,
+                                      "pointerValid": ColorPickerService.pointerValid,
+                                      "pointerX": ColorPickerService.pointerX,
+                                      "pointerY": ColorPickerService.pointerY,
+                                      "sampledX": ColorPickerService.sampledX,
+                                      "sampledY": ColorPickerService.sampledY,
+                                      "samplerReady": ColorPickerService.samplerReady,
+                                      "color": ColorPickerService.currentColor,
+                                      "picked": ColorPickerService.pickedColor,
+                                      "status": ColorPickerService.statusMessage,
+                                      "error": ColorPickerService.lastError
+                                  });
+        }
+    }
+
+    IpcHandler {
+        target: "region-select"
+
+        function begin(action: string): string {
+            return RegionSelectionService.begin(action || "screenshot", {}) ? "OK" : "BUSY";
+        }
+
+        function status(): string {
+            return JSON.stringify({
+                                      "status": RegionSelectionService.resultStatus,
+                                      "geometry": RegionSelectionService.resultGeometry,
+                                      "mode": RegionSelectionService.resultMode,
+                                      "pointer": RegionSelectionService.resultPointer,
+                                      "frame": RegionSelectionService.resultFrame,
+                                      "screen": RegionSelectionService.resultScreen,
+                                      "screenGeometry": RegionSelectionService.resultScreenGeometry
+                                  });
+        }
+
+        function clear(): string {
+            RegionSelectionService.clearResult();
+            return "OK";
+        }
+
+        function ack(): string {
+            return RegionSelectionService.ack() ? "OK" : "IDLE";
+        }
+
+        function dismiss(): string {
+            return RegionSelectionService.dismiss() ? "OK" : "IDLE";
+        }
+
+        function cancel(): string {
+            return RegionSelectionService.cancel() ? "OK" : "IDLE";
         }
     }
 

@@ -129,6 +129,8 @@ def main():
     if not (PREFIX / 'key-cli/bin/python').exists():
         run('uv', 'venv', PREFIX / 'key-cli')
     run('uv', 'pip', 'install', '--python', PREFIX / 'key-cli/bin/python', wheel)
+    run(PREFIX / 'key-cli/bin/python',
+        Path(__file__).with_name('clavis-clipboard-compat.py'))
     installed['key_sysmon'] = install_key_sysmon()
     (PREFIX / 'fontconfig.conf').write_text(
         '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">'

@@ -58,14 +58,20 @@ Item {
         onStatusChanged: Qt.callLater(root.startReveal)
     }
 
-    Item {
+    Rectangle {
         id: discMask
         anchors.fill: parent
         visible: false
+        // Keep the mask shader stable, but stop relying on a rasterized circle
+        // touching the far corner once the reveal has finished.
+        color: root.reveal >= 1 ? "white" : "transparent"
         layer.enabled: true
 
         Rectangle {
-            readonly property real discRadius: Math.hypot(root.width, root.height) * root.reveal
+            readonly property real discRadius: (Math.ceil(Math.hypot(root.width, root.height)) + 2)
+                                               * root.reveal
+            visible: root.reveal < 1
+            antialiasing: true
             x: -discRadius
             y: -discRadius
             width: discRadius * 2

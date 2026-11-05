@@ -12,6 +12,7 @@ Item {
     property string edge: "top"
     property string popupEdge: edge
     property bool retainForRecording: false
+    property var targetScreen: null
     readonly property int buttonSize: 48
     readonly property int buttonSpacing: 8
     readonly property int buttonsExtent: 408
@@ -96,7 +97,7 @@ Item {
             toolsRoot.requestHideKeystone();
         switch (tool.action) {
         case "color-picker":
-            toolsBackend.pickColor();
+            toolsBackend.pickColor(toolsRoot.targetScreen);
             break;
         case "record-video":
             toolsBackend.startRecord("video");

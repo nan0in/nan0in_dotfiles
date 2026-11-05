@@ -80,7 +80,8 @@ niri 登录使用这份配置后，相关 KDL 文件修改会被自动监视并�
 - 已按用户确认恢复 Super+L 锁屏、Super+J 列显示切换。
 - 方向键为主要方向操作，Ctrl 跨屏，Shift 移窗，Ctrl+Shift 窗口跨屏。
 - Super+Shift+F 是全工作区浮动，Alt+F 才是平铺/浮动层焦点切换。
-- 仍保留 1…10 命名工作区、scratch、原双屏位置/分辨率和猫标光标。
+- HDMI-A-1 保留 1…10 命名工作区及 scratch；eDP-1 使用独立的 eDP-1:1…10 常驻工作区，空闲时也不会消失。双屏位置/分辨率和猫标光标保持不变。
+- Super+1…9/0 按当前屏幕第 1…10 个工作区切换；Super+Shift+数字移窗并跟随，Super+Alt+数字移窗但不跟随；Super+Ctrl+方向键仍只切换屏幕焦点。
 - 默认全局没有模拟 Hyprland layout dispatcher；M/J/P 各自具体含义见迁移对照。
 
 ## Shell 主题与壁纸
@@ -163,7 +164,7 @@ systemctl --user restart clavis-shell.service
 ## Dracula、动态壁纸与截图
 
 当前桌面采用 Material Dracula Qt 控件与调色板；Clavis 配色来源、Waywallen 只读桥接、
-Satty 默认编辑与可选 Spectacle 方式见 [桌面集成说明](DESKTOP-INTEGRATION.md)。
+Satty 默认编辑、可选 Spectacle 与 grabit PixPin 风格入口见 [桌面集成说明](DESKTOP-INTEGRATION.md)。
 
 ## 快捷键冲突与旧版本迁移
 
@@ -241,9 +242,11 @@ Dock 无论位于哪一边、是否开启自动隐藏，都不预留应用工作
 
 设置 → 壁纸 → 桌面壁纸管理器可选择 Waywallen / Quickshell / awww，选择和重载均已验证。
 不再根据 Waywallen 进程是否存在来隐藏管理器选择；按实际选中的后端显示原生壁纸和过渡设置。
-选择 Waywallen 会隐藏 Clavis 桌面背景表面，保留 Overview / 桌面卡片及全部旧壁纸设置。
+Waywallen 下过渡类型限定 None / Fade / Disc / Random，圆盘或渐隐沿用时长与自定义曲线，
+切换时由 Background 覆盖层露出实时新壁纸。选择 Waywallen 会隐藏 Clavis 桌面背景表面，
+保留 Overview / 桌面卡片及全部旧壁纸设置。
 切回原生后端不擅自结束外部 Waywallen 进程；需要暂停它时使用它自己的管理界面。
-在 Waywallen 后端，上一张／下一张转交其原生 D-Bus 接口；不通过原生文件选择器改写外部壁纸，随机切换不改其队列模式。
+在 Waywallen 后端，上一张／下一张转交其原生 D-Bus 接口；不通过原生文件选择器改写外部壁纸，随机切换不改其队列模式。支持原生过渡时，Disc 映射为 Waywallen Grow，类型/时长经原生 API 同步，管理窗口和自动轮换也播放同一圆形扩展；Clavis 不再叠加覆盖层。原生仅支持自身缓动曲线，曲线编辑器隐藏。旧后端仍先等待各屏旧图解码及提交帧后再调用 Next/Previous，保留 Clavis 自定义过渡；外部切换不事后补旧图。
 
 当前视频解码已通过 Waywallen 原生 API 改为 `none`；Vulkan → 软件 → Vulkan → 软件对比实测，
 绿色最右四列分别出现／消失／出现／消失。VA-API 在本机这一运行环境退回软件，未将它报告成硬解成功。

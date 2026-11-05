@@ -83,7 +83,7 @@
 
 ## 自定义调整
 
-编辑 `~/ida_theme/user.css` 来调整字体大小：
+编辑 `~/.local/share/ida-theme/user.css` 来调整字体大小：
 
 ### 增大菜单栏字体
 ```css
@@ -123,20 +123,20 @@ QTabBar::tab {
 
 ### 当前配置备份
 ```bash
-~/ida_theme/user.css.backup-maple-mono  # 全部 Maple Mono 的版本
+~/.local/share/ida-theme/user.css.backup-maple-mono  # 全部 Maple Mono 的版本
 ```
 
 ### 恢复到之前的配置
 ```bash
-cp ~/ida_theme/user.css.backup-maple-mono ~/ida_theme/user.css
+cp ~/.local/share/ida-theme/user.css.backup-maple-mono ~/.local/share/ida-theme/user.css
 ```
 
 ---
 
 ## 配置文件位置
 
-- 主题源: `~/ida_theme/user.css`
-- IDA链接: `~/.idapro/themes/darcula/user.css → ~/ida_theme/user.css`
+- 主题源: `~/.local/share/ida-theme/user.css`
+- IDA链接: `~/.idapro/themes/darcula/user.css → ~/.local/share/ida-theme/user.css`
 - 自动同步: 修改后重启 IDA 即可生效
 
 ---

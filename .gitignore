@@ -29,7 +29,7 @@ config/.config/hypr/*.bak
 home/.zshrc.secrets
 
 # IDA theme backup
-home/ida_theme/*.css.backup*
+home/.local/share/ida-theme/*.css.backup*
 
 # tmux plugins (installed separately via tpm)
 home/tmux/.tmux/plugins/
@@ -41,3 +41,4 @@ config/.config/ambxst/presets/*.example
 
 # niri
 /wm/clavis/wrong.md
+/wm/clavis/session*

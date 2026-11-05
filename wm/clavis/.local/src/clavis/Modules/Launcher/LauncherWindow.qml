@@ -70,17 +70,20 @@ PanelWindow {
 
     onWebProgressChanged: spotlightBlur.publish()
 
-    readonly property var activeResults: mode === "commands" ? commandProvider.results : ["search", "emoji", "settings",
-                                                                                          "actions"].includes(
-                                                                   mode) ? searchProvider.results : mode
-                                                                           === "apps" ? appProvider.results : (
-                                                                                            mode === "wallpapers"
-                                                                                            ? wallpaperProvider.results :
-                                                                                              (mode === "clipboard"
-                                                                                               ? clipboardProvider.results :
-                                                                                                 (mode === "files"
-                                                                                                  ? fileProvider.results :
-                                                                                                    [])))
+    readonly property var activeResults: session.slashDraft || mode === "commands" ? commandProvider.results :
+                                                                                     ["search", "emoji",
+                                                                                      "settings",
+                                                                                      "actions"].includes(
+                                                                                         mode) ? searchProvider.results :
+                                                                                                 mode === "apps"
+                                                                                                 ? appProvider.results :
+                                                                                                   (mode === "wallpapers"
+                                                                                                    ? wallpaperProvider.results :
+                                                                                                      (mode === "clipboard"
+                                                                                                       ? clipboardProvider.results :
+                                                                                                         (mode === "files"
+                                                                                                          ? fileProvider.results :
+                                                                                                            [])))
     readonly property bool clipboardDetailsMode: mode === "clipboard" && session.clipboardLayout === "details"
     readonly property bool clipboardMode: mode === "clipboard"
     readonly property bool spotlightModalActive: resultsPanel.modalActive
@@ -179,8 +182,9 @@ PanelWindow {
     }
     SpotlightCommandProvider {
         id: commandProvider
-        active: root.showing && root.mode === "commands"
-        query: root.contentQuery
+        active: root.showing && (session.slashDraft || root.mode === "commands")
+        slash: session.slashDraft
+        query: session.slashDraft ? session.route.name : root.contentQuery
         sessionState: ({
                            mode: session.baseMode,
                            tool: session.tool
@@ -589,8 +593,11 @@ PanelWindow {
     }
 
     function reconcileSelection() {
-        if (session.slashDraft)
+        if (session.slashDraft) {
+            const index = root.activeResults.findIndex(result => result.id === root.selectedResultId);
+            root.selectResult(index < 0 ? 0 : index);
             return;
+        }
         if (root.activeResults.length === 0) {
             root.clipboardSelectionRecoveryPending = false;
             root.clipboardSelectionRecoveryTargetId = "";
@@ -748,8 +755,13 @@ PanelWindow {
             root.setRailExpanded(false);
             return true;
         }
-        if (session.slashDraft)
+        if (session.slashDraft) {
+            if (root.commandSelectionExplicit && root.selectedResultId)
+                return session.activate(root.selectedResultId, session.route.arguments, true);
+            if (!Commands.exact(session.route.name) && root.activeResults.length === 1)
+                return session.activate(root.activeResults[0].id, session.route.arguments, true);
             return session.executeSlash();
+        }
         if (root.mode === "commands")
             return session.activate(root.selectedResultId, "", false);
         if (root.toolMode) {
@@ -899,6 +911,15 @@ PanelWindow {
             event.accepted = true;
             return;
         }
+        if (session.slashDraft && event.key === Qt.Key_Tab && event.modifiers === Qt.NoModifier) {
+            const result = root.activeResults[root.selectedResultIndex];
+            if (result) {
+                root.query = "/" + result.entry.slashName + " " + session.route.arguments;
+                searchBar.cursorPosition = root.query.length;
+            }
+            event.accepted = true;
+            return;
+        }
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
             root.moveModeFocus(event.key === Qt.Key_Backtab || shift ? -1 : 1);
             event.accepted = true;
@@ -926,6 +947,12 @@ PanelWindow {
             root.setRailExpanded(false);
         if (event.key === Qt.Key_Escape) {
             root.handleEscape();
+            event.accepted = true;
+            return;
+        }
+        if (session.slashDraft && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) && event.modifiers
+                === Qt.NoModifier) {
+            root.moveSelectionByOffset(event.key === Qt.Key_Up ? -1 : 1);
             event.accepted = true;
             return;
         }
@@ -988,11 +1015,10 @@ PanelWindow {
         root.queryUpdating = true;
         // Let the session route settle before forwarding input to providers.
         Qt.callLater(() => {
-            if (!session.slashDraft) {
+            if (!session.slashDraft)
                 root.contentQuery = root.query;
-                root.selectedResultId = "";
-                root.selectedResultIndex = -1;
-            }
+            root.selectedResultId = "";
+            root.selectedResultIndex = -1;
             root.queryUpdating = false;
             root.reconcileSelection();
         });
@@ -1239,27 +1265,30 @@ PanelWindow {
             y: root.opensUpward ? 0 : searchBar.height + style.resultGap
             anchors.horizontalCenter: parent.horizontalCenter
             style: style
-            mode: root.mode
-            enabled: !session.slashDraft
+            mode: session.slashDraft ? "slash" : root.mode
             appsLayout: session.appsLayout
             clipboardLayout: session.clipboardLayout
-            expanded: !root.toolMode && root.mode !== "web" && (root.mode !== "search"
-                                                                || root.contentQuery.trim() !== "")
+            expanded: session.slashDraft || !root.toolMode && root.mode !== "web" && (root.mode !== "search"
+                                                                                      || root.contentQuery.trim(
+                                                                                          ) !== "")
 
             searchError: searchProvider.error
             results: root.activeResults
             query: root.contentQuery
             wallpaperModel: wallpaperProvider.resultModel
             clipboardModel: clipboardProvider.resultModel
-            selectedIndex: session.slashDraft ? -1 : root.selectedResultIndex
+            selectedIndex: root.selectedResultIndex
             controlHeld: root.controlHeld
             fileState: fileProvider.searchState
             fileError: fileProvider.error
             onRevealRequested: index => fileProvider.execute(index, true)
-            loading: root.mode === "files" ? fileProvider.searchState === "loading" : root.clipboardMode
-                                             && clipboardProvider.loading
-            providerAvailable: root.mode === "files" ? fileProvider.searchState !== "unavailable" :
-                                                       !root.clipboardMode || clipboardProvider.available
+            loading: !session.slashDraft && (root.mode === "files" ? fileProvider.searchState === "loading" :
+                                                                     root.clipboardMode
+                                                                     && clipboardProvider.loading)
+            providerAvailable: session.slashDraft || (root.mode === "files" ? fileProvider.searchState
+                                                                              !== "unavailable" :
+                                                                              !root.clipboardMode
+                                                                              || clipboardProvider.available)
             canRestore: !root.clipboardMode || clipboardProvider.canRestore
             providerError: root.mode === "files" ? fileProvider.error : root.clipboardMode
                                                    ? clipboardProvider.error : null

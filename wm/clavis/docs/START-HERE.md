@@ -66,6 +66,16 @@ Ambxst 的旧包名继续有效：`./install.sh stow ambxst`；实际使用 `wm/
 
 可直接打开该设置页：`qs -c clavis ipc call control-center open general.spotlight`。
 
+### 搜索中的命令提示
+
+- 空输入框提示 **输入 / 查看命令**；输入 `/` 会直接展开命令列表，继续输入可筛选。
+- **↑ / ↓** 选择，**Tab** 补全命令名，**Enter** 或点击执行；完整命令仍可直接回车。
+- 单位换算：`/convert 1 km to m` 或 `/unit 10 kg to lb`，与 `/calc` 共用计算器。
+- 其他常用入口：`/emoji` 表情、`/files` 文件、`/clipboard` 剪贴板、`/settings` 设置。
+- 列表显示命令别名；仅应用／剪贴板模式可用的命令会注明范围。未知命令不执行动作。
+- 已进入计算器、Emoji 等工具后，输入作为工具内容处理；按 Esc 返回后再输入其他命令。
+
+
 单独轻按 Super 的原生实现已安装到私有 niri-edge，**下次正常 Niri 登录生效**。
 松开时才触发，组合键、鼠标操作、长按与锁屏状态不触发；保留 `Super+Space` 备用。
 设置页可填 `Mod`／`Super`，保存为 `Super_L`，绑定仍可修改／删除，不使用全局监听服务。
@@ -91,18 +101,21 @@ journalctl --user -u clavis-shell.service -b -n 100 --no-pager
 |---|---|
 | 计算器 | 打开 Spotlight `/calc` |
 | 单位换算 | 启动 qalc 交互终端；例如 `10 cm to in`，`quit` 退出。优先默认终端入口，当前使用现有 Kitty 兜底 |
-| 截图 | 打开截图模式菜单，由 niri/grim 捕获，再交给 **Satty** 编辑标注；菜单可手动选 Spectacle |
+| 截图 | 区域截图使用 Clavis 全屏框选：高对比十字（白线黑边）与贯穿参考线；松开后 Space／Enter 保存并复制、Ctrl+C 仅复制、E 用 **Satty** 编辑、P 切换指针、Esc 取消；延迟选区、窗口／全屏仍走 niri（延迟选区冻结画面以保留已展开菜单），Clavis 未运行或框选不可用时自动回退到 niri 截图 UI；菜单可选 Spectacle 及可选的 grabit PixPin 风格钉图／标注 |
 | 截图文件夹 | 打开 XDG 图片目录下的 Screenshots，跟随系统默认文件管理器（当前 Nautilus） |
 | 录屏文件夹 | 打开 Clavis 设置中的视频录制目录，而非硬编码旧目录 |
 | OCR / 二维码 | 框选区域、本地识别、复制；取消不改剪贴板。OCR 使用简体中文和英文 |
 | Google Lens | 打开浏览器，由你手动选择并上传图片；不会自动上传桌面截图 |
 | 镜子 | 打开镜像预览窗口，点击播放才启动摄像头；关闭即停，无录制、麦克风或上传 |
-| 原有取色、视频/GIF/麦克风/系统声音录制 | 保留，仍使用既有录制服务 |
+| 取色器 | 冻结当前屏幕后移动取色；放大镜实时显示 HEX 与 RGB，单击复制 HEX，Esc 取消。取色后卡片可预览颜色并再次复制 HEX／RGB |
+| 视频/GIF/麦克风/系统声音录制 | 保留，仍使用既有录制服务 |
 
+取色器只在本机临时保存一张截图，采样结束即删除，不上传；单击取色后默认复制 HEX，
+可在结果卡片中复制 RGB。取色期间键盘焦点由全屏遮罩接管，Esc／右键随时取消。
 OCR／二维码只临时保存框选图像，结束即删除；复制结果可能进入你已启用的剪贴板历史。
 工具运行错误写入 `~/.local/state/clavis/desktop-tools.log`。
 相应可选依赖为 libqalculate、slurp、grim、tesseract、英语／简体中文识别数据、
-zbar、xdg-user-dirs、Qt Multimedia；本机均已存在，本轮未全局安装依赖。
+zbar、xdg-user-dirs、Qt Multimedia、Pillow；本机均已存在，本轮未全局安装依赖。
 镜子窗口和默认关闭状态已验证；真实摄像头画面未在本轮开启或截图保存。
 
 通知提示最多展开 7 秒后恢复拱石，短通知遵循更短的客户端超时。
@@ -119,7 +132,7 @@ zbar、xdg-user-dirs、Qt Multimedia；本机均已存在，本轮未全局安�
 
 - **设置 → 主题 → 配色来源**：强调色或壁纸；默认 Dracula 紫，不必替换动态壁纸。
 - **设置 → 壁纸 → 桌面壁纸管理器**：可选 Waywallen / Quickshell / awww；Waywallen 预览、管理和取色仍保留，`Super+Ctrl+Shift+W` 直达。
-- **Print / Super+R**：niri 截图后在 Satty 编辑；**Shift+Print** 打开延迟、全屏、鼠标和 Spectacle 可选菜单。
+- **Print / Super+R**：区域截图先进入 Clavis 全屏框选：高对比十字（白线黑边）与贯穿参考线；松开后按 Space／Enter 保存并复制、Ctrl+C 仅复制、E 交给 Satty 编辑、P 切换指针、Esc 取消；窗口／全屏截图仍由 niri 捕获。**Shift+Print** 打开延迟、全屏、鼠标、Spectacle 及 grabit PixPin 风格入口；其中「5 秒后选区」仍用 niri 截图 UI，会先冻结画面以保留已展开菜单。Clavis 未运行或框选不可用时自动回退到 niri 截图 UI。grabit 为可选 AUR 包（`paru -S grabit-bin`），未安装时菜单项只提示，不改变现有流程。源码更新后从 dotfiles 根目录运行 `./scripts/setup-clavis.sh install` 同步 niri 侧运行脚本；Shell QML 热加载不会更新该副本。
 - Qt 控件改为 Material Dracula，Dolphin 单独同步深色配色和图标；GTK 与个人字体保留。
 
 详见 [桌面外观、动态壁纸和截图](DESKTOP-INTEGRATION.md)。
@@ -464,3 +477,27 @@ Qt 翻译目录编译、已有 i18n_manager_tests 1/1、scoped check 均通过�
 2 个 QML 文件有 **1 条 advisory warning**，日志：
 `/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/quality/qml-lint.log`。
 仅刷新 Clavis，Niri 和已打开应用未重启；配置和修复前源码备份位于 `/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/before/`。
+
+
+## 窗口动画与默认浮动（2026-10-24）
+
+已参考 Nyxuri 的原生动画参数：开／关窗口 150 ms，移动、缩放及概览采用弹簧。
+已按后续澄清恢复原先的新窗口布局规则，撤销全局默认浮动及新增尺寸默认值；当前窗口不被重排。
+`Super+Shift+V` 随时切换当前窗口浮动／平铺。
+原有应用规则和 `local.kdl` 优先；设置、热键、显示器和 Dock 策略保留。
+配置位于 `~/.config/niri-clavis/desktop-motion.kdl`，完整分析与定制见 [NYX-MOTION.md](NYX-MOTION.md)。
+
+Quickshell 空壁纸切回 Waywallen 后出现“请选择壁纸或使用强调色”的遗留提示已修复：
+即使回到同一图片路径也重新生成配色，并清除上一后端的错误。
+
+
+### 整桌面上下切换
+
+这是 Niri 的工作区切换，不是把每个窗口分别移动。你现有的入口：
+
+- `Super+滚轮上／下`：上／下工作区，带 150 ms 冷却。
+- `Super+PageUp／PageDown`：上／下工作区。
+- `Super+Tab`：进入／退出概览。
+
+参考项目使用相同的 Super+滚轮操作；`workspace-switch` 弹簧动画提供整屏上下滑动效果。
+本机已保留这套动画，不改现有快捷键。外接多屏时这是当前聚焦显示器的工作区切换，不是所有显示器强制同步切换。

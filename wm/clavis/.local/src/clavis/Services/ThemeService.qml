@@ -371,6 +371,16 @@ Singleton {
     Connections {
         target: PersonalizationConfig
 
+        function onDesktopWallpaperBackendChanged() {
+            // A backend round trip may return to the same image path. A stale
+            // error from an empty static wallpaper must not suppress regeneration.
+            root.lastSource = "";
+            root.generationError = "";
+            if (PersonalizationConfig.desktopWallpaperBackend === "waywallen")
+                WaywallenService.refresh();
+            root.scheduleWallpaperGeneration();
+        }
+
         function onMatugenSchemeChanged() {
             root.applyConfigToAppearance();
         }

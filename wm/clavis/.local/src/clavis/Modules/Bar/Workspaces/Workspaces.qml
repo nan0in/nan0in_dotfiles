@@ -12,6 +12,7 @@ TopBarPill {
     property string screenName: ""
     property bool vertical: false
     readonly property bool hasMultipleOutputs: Niri.outputs.count > 1
+    property var visibleWorkspaceLimits: ({})
 
     implicitHeight: vertical ? layout.implicitHeight + 2 * root.pillPadding : root.pillThickness
     implicitWidth: vertical ? root.pillThickness : layout.implicitWidth + 2 * root.pillPadding
@@ -31,6 +32,33 @@ TopBarPill {
         if (!root.hasMultipleOutputs && outputName === "")
             return true;
         return outputName === root.screenName;
+    }
+
+    function refreshVisibleWorkspaceLimits() {
+        const limits = {};
+        const workspaces = Niri.workspacesForOutput("");
+        for (const workspace of workspaces) {
+            // Keep each output contiguous through its last occupied/active workspace.
+            // Empty workspaces beyond that point do not need a bar indicator.
+            const output = workspace.output;
+            if (workspace.isActive || workspace.windowCount > 0 || workspace.isUrgent)
+                limits[output] = Math.max(limits[output] || 1, workspace.index);
+        }
+        root.visibleWorkspaceLimits = limits;
+    }
+
+    Component.onCompleted: refreshVisibleWorkspaceLimits()
+
+    Connections {
+        target: Niri
+
+        function onWorkspacesChanged() {
+            root.refreshVisibleWorkspaceLimits();
+        }
+
+        function onWindowsChanged() {
+            root.refreshVisibleWorkspaceLimits();
+        }
     }
 
     GridLayout {
@@ -53,10 +81,12 @@ TopBarPill {
                 property bool active: model.isActive
                 property bool hasWindows: model.windowCount > 0
                 property bool isHovered: mouseArea.containsMouse
+                readonly property bool shown: belongsToScreen && model.index <= (
+                                                  root.visibleWorkspaceLimits[model.output] || 1)
 
-                visible: belongsToScreen
-                implicitWidth: !belongsToScreen ? 0 : root.vertical ? 12 : ((active || isHovered) ? 32 : 12)
-                implicitHeight: !belongsToScreen ? 0 : root.vertical ? ((active || isHovered) ? 32 : 12) : 12
+                visible: shown
+                implicitWidth: !shown ? 0 : root.vertical ? 12 : ((active || isHovered) ? 32 : 12)
+                implicitHeight: !shown ? 0 : root.vertical ? ((active || isHovered) ? 32 : 12) : 12
 
                 Behavior on implicitWidth {
                     NumberAnimation {

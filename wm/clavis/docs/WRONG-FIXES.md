@@ -443,3 +443,209 @@ warnings，主要是既有的 `unqualified` 与动态颜色属性触发的 `miss
 `bash -n`、Python `py_compile` 通过；`generate_matugen_colors.sh` 的独立生成（临时
 XDG 目录、仅 quickshell 模板）通过；`waywallen_status.py` 图片/视频预览生成通过；
 `lock.py` fake IPC 集成通过。未新增测试，未重启 Niri 或已打开应用。
+
+## Launcher 的 / 命令提示（2026-10-24）
+
+补齐 wrong.md 中“输入 / 时提示命令”：空搜索框显示入口提示，输入 `/` 直接列出命令，
+随输入筛选，结果显示 `/convert`、`/unit` 等别名。复用现有列表，不增加独立命令系统。
+支持方向键选择、Tab 补全、Enter／点击执行；完整命令直接执行，唯一匹配可直接确认，
+多个模糊匹配需明确选择。补全过程保留已有参数，不改个人快捷键、布局和应用设置。
+
+在临时 HOME、私有运行目录和隔离嵌套 niri 中加载真实 LauncherWindow：25 项命令、
+别名筛选／展示、Tab、`/convert 1 km to m` 参数、方向键＋Enter、点击 Emoji、未知命令
+不执行、文件模式切换命令均通过，并检查命令列表实际渲染。未新增仓库测试。
+翻译目录编译成功，已有 i18n_manager_tests 1/1 通过；3 个 QML 的 scoped check 通过，
+有 **38 条 advisory warnings**，保留日志：
+`/home/nan0in/.local/state/clavis/slash-hints-20261024-204913/quality/qml-lint.log`。
+源码／文档修改前备份及隔离验证记录位于同目录。挂起后锁屏仍待用户真实验收，不划掉。
+
+## 后端切回取色与 Nyxuri 窗口动画（2026-10-24）
+
+已实际复现 Waywallen → 空 Quickshell → 同一路径 Waywallen 时旧错误保留：
+`lastSource` 与返回的图片相同使 debounce 跳过生成。后端切换现在重置来源标记、清理错误、
+刷新 Waywallen 并调度生成。临时 HOME 的真实 QML＋Matugen 修复前复现、修复后往返通过。
+单个 ThemeService QML 的 scoped check 通过，0 条 advisory；不涉及新增翻译和 native 改动。
+
+参考项目架构、配置链路及差异分析见 [NYX-MOTION.md](NYX-MOTION.md)。已部署独立
+`desktop-motion.kdl`，在个人规则之前读取，采用参考原生动画并按用户要求默认浮动；
+完整配置解析、真实隔离窗口默认浮动／后续规则平铺通过。只更新两个管理文件及对应清单，
+19 个个人配置与设置文件哈希未变。验证及修改前备份：
+`/home/nan0in/.local/state/clavis/continue-20261024-205907/`。
+Waywallen 圆盘＋自定义曲线已在后续完成；真实挂起认证仍保留未完成项。
+
+刷新后 Clavis 按当前壁纸正常重新生成了 `window-appearance.json` 的壁纸色缓存与对应微晕 KDL；
+其余 17 个受保护文件仍与部署前哈希一致。未回写或替换个人基础配置。
+
+## 恢复原窗口布局（后续澄清）
+
+已撤销 desktop-motion.kdl 中新增的全局 open-floating 与 65%/70% 尺寸默认，
+仅保留参考动画；原个人与应用窗口规则重新决定新窗口布局。不强制改动现有窗口，
+不重启 Niri 或 Clavis。整屏上下滑动对应工作区切换，现有 Super+滚轮、PageUp/PageDown 保留。
+
+## 取色器实时预览与 RGB（2026-10-26）
+
+取色器不再调用 `niri msg pick-color`：打开时用 `grim` 冻结目标输出，全屏 layer-shell
+遮罩显示冻结画面，Python／Pillow 采样进程通过 stdin 接收坐标并返回像素 RGB。放大镜
+实时显示 HEX 与 `rgb(r, g, b)`，单击复制 HEX 并进入结果卡片；卡片含颜色预览，可再次
+复制 HEX 或 RGB，Esc／右键取消。遮罩在 `grim` 截图期间保持未映射，避免把黑色背景拍进
+底图；420 ms 延迟用于等待拱石收起。拱石工具传入当前屏幕，IPC 增加
+`color-picker open|close|pick|sample|state`。
+
+隔离嵌套 niri 中加载真实 `ColorPickerService`／`ColorPickerOverlay` 验证：截图非纯色、
+两个指针位置的采样与 PNG 对应像素一致、单击取色复制 HEX、结果卡片渲染、关闭后重新
+打开均通过；截图见 `/home/nan0in/.local/state/clavis/color-picker-fixture/`。改动 QML
+经 `qmlformat` 与 `qmllint` 通过（退出码 0，**33 条 advisory warnings**，主要是动态主题
+属性触发的 `missing-property` 与既有的 `PanelWindow` `uncreatable-type`；日志：
+`/home/nan0in/.local/state/clavis/color-picker-fixture/quality/qml-lint.log`）；
+`color_sampler.py` 编译检查通过。三份翻译目录补充取色器文案并成功编译，
+`i18n_manager_tests` 1/1 通过。嵌套 winit 环境中在遮罩显示时从外部再跑
+`grim` 可能等待数秒，属于该隔离后端的呈现时序，不影响取色器自身的截图与采样。
+未新增仓库测试，未重启 Niri；真实桌面取色仍以本机实测为准。
+
+运行副本注意：Clavis Shell 的 PATH 优先指向 key-cli venv，其中的 `python3` 不带 Pillow；
+`color_sampler.py` 在导入失败时自动用 `/usr/bin/python3` 重新执行，系统 Pillow 仍属于
+依赖清单。这样取色器不再误报缺少 Pillow，也不需要修改 key-cli venv。
+
+## 截图框选指针可见性（2026-10-26）
+
+niri 自带截图 UI 只显示主题光标；本机「猫标」是白色猫头，热点箭头很小，在浅色内容或
+大面积背景上难以判断精确位置。即时区域截图现优先进入 Clavis 现有
+`RegionSelectionWindow`：全屏遮罩、贯穿整个屏幕的横向／纵向参考线、十字光标和尺寸提示，
+松开鼠标后由 `grim -g` 按全局几何捕获，再交给 Satty。窗口、当前屏幕、全部屏幕、
+「包含鼠标」模式以及「5 秒后选区」仍走原 niri/grim 路径；延迟选区保留 niri UI 是因为
+它会先冻结画面，而 Clavis 框选会抢占键盘焦点并关闭已展开的菜单（隔离测试中 fuzzel
+在框选出现后退出）。Clavis 未运行、`region-select` IPC 不可用、已有框选正在进行或
+状态查询失败时自动回退到 niri 截图 UI，不打开第二个选择界面。
+
+实现：
+- `RegionSelectionService` 增加 `resultStatus`／`resultGeometry` 与 `clearResult()`；
+  `begin` 重置为 selecting，提交延迟后置 accepted 并写入 `WxH+X+Y`，取消置 cancelled。
+- `AppShell` 增加 IPC `region-select begin|status|clear|cancel`，供外部脚本同步结果。
+- `screenshot.py` 增加 `clavis_region()`：`begin screenshot` 后轮询 `status`，accepted 时
+  调用 `clear` 并返回几何；cancelled 直接结束；busy 提示后不重复打开 UI。
+- Clavis 的 IPC 几何保持 key 录制使用的 `WIDTHxHEIGHT+X+Y`（`key record --geometry`
+  依赖它），`screenshot.py` 新增 `grim_geometry()` 转成 grim 需要的 `X,Y WIDTHxHEIGHT`
+  再传给 `grim -g`；同时接受已是 grim 格式的值。负坐标（如 `+-1920`）也能转换，
+  无法解析时提示「区域几何无效」而不是把原始串交给 grim。
+
+验证：
+- 嵌套 niri 加载真实服务：`begin` → selecting，`accept({x:100,y:200}, 10,20,30,40)` →
+  200 ms 后 accepted／`30x40+110+220`，`clear` → idle，再次 `begin`＋`cancel` → cancelled。
+- 嵌套 niri 加载真实 `RegionSelectionWindow`：参考线、十字光标区域和
+  「Drag to select a region · Esc to cancel」提示均渲染；截图
+  `/tmp/opencode/region-visual.png`（临时验证产物）。
+- 假 `qs`／`grim`／`satty` 集成：accepted 时实际命令为
+  `grim -g 110,220 30x40 <临时图>` 并打开 Satty；负坐标 `100x200+-1920+0` 转为
+  `grim -g -1920,0 100x200`；非法几何提示「区域几何无效」且不调用 grim；
+  cancelled 时既不调用 grim 也不打开编辑器；`qs` 失败时回退为
+  `niri msg action screenshot --show-pointer false --path ...`。
+- 回归原因：grim 只接受 `X,Y WIDTHxHEIGHT`，直接传 key 的 `WIDTHxHEIGHT+X+Y` 会报
+  `invalid geometry`；此前的假 grim 不校验参数，真实桌面才暴露。已用
+  `grim -g "8x8+10+10"`（报错）与 `grim -g "10,10 8x8"`（成功）复现并确认转换。
+- 真实 Shell 已热加载新 IPC：`region-select status` 返回 idle，`begin` → selecting，
+  `cancel` → cancelled，`clear` → idle；未在真实桌面完成拖选，避免打断当前操作。
+- 隔离嵌套 niri 中先打开 fuzzel 菜单再启动框选：菜单在框选出现后退出，确认延迟选区
+  必须继续使用会冻结画面的 niri UI；`screenshot.py` 因此仅在 `delay == 0` 时调用
+  Clavis 框选，延迟选区保留 niri。
+- `qmlformat` 通过；`qmllint` 退出码 0，仅 1 条既有 singleton 声明 advisory；Python
+  `py_compile` 通过。未新增翻译条目，未新增仓库测试。
+
+后续反馈：系统主题的十字光标偏灰黑，在深色或复杂背景上会与背景融合。框选窗口改为
+隐藏系统光标（`Qt.BlankCursor`），在 `pointerX`／`pointerY` 处绘制自绘十字：黑色
+3 px 外描边、白色 1 px 内线、中心黑底白点，四个方向留 3 px 中心空隙；贯穿参考线
+不透明度从 0.48 提升到 0.72。隔离嵌套 niri 中在彩色渐变与深灰背景交界处截图确认：
+白色内线在深色上可见，黑色描边在浅色上可见，中心点与参考线对齐。系统光标不再参与
+截图框选；录屏框选复用同一组件，也获得同样的高对比十字。
+
+部署注意：`~/.config/niri-clavis/` 是安装器复制出的可写运行配置，`Print` 实际调用
+`~/.config/niri-clavis/scripts/screenshot.py`；Clavis Shell 的 QML 热加载不会更新这个
+副本。源码更新后从 dotfiles 根目录运行 `./scripts/setup-clavis.sh install` 同步；
+安装器对未修改的种子文件原子替换，对个人改动保留并提示，且不重启 niri 或 Shell。
+若旧 niri 截图 UI 仍打开，先按 Esc 取消，再重新按 Print。
+
+## 截图动作键与 grabit 钉图（2026-10-26）
+
+niri 自带截图 UI 的 Space／Return 保存、Ctrl+C 仅复制、P 指针、Esc 取消在 Clavis 框选中丢失：
+旧实现松开鼠标立即 accept 并总是打开 Satty。现在：
+
+- `RegionSelectionWindow` 松开后仅在 `currentAction === "screenshot"` 时保持选择并显示动作条；
+  Space／Return → `save`，Ctrl+C → `copy`，E → `edit`，P → 切换 `includePointer`，Esc → `cancel`；
+  再次按下鼠标清除旧选择并重新框选；动作条实时显示指针勾选状态。
+- `RegionSelectionService.accept()` 增加 `mode`／`pointer`，提交后由 `region-select status` 返回；
+  `record` 与 `screenshot-edit` 仍立即接受，不显示动作条。
+- `RegionSelectionService.activeScreen` 记录开始拖拽的输出；`RegionSelectionWindow` 只在当前输出
+  请求 `WlrLayershell.keyboardFocus: Exclusive`，初始聚焦输出由 `Niri.currentOutput` 决定，
+  避免多显示器时按键落到未选中的窗口。
+- `screenshot.py` 的 `clavis_region()` 返回 `geometry`／`mode`／`pointer`；`save` 写入
+  `XDG_PICTURES_DIR/Screenshots/Screenshot-YYYY-MM-DD-HH-MM-SS.png`（环境变量缺失时用
+  `xdg-user-dir PICTURES`，再回退 `~/Pictures`）并调用 `wl-copy`；`copy` 仅调用 `wl-copy`；
+  `edit` 才启动 Satty；`pointer` 为真时给 grim 加 `-c`。菜单增加自动 Satty 与
+  grabit `--pin`／`-e -c` 入口；`--auto-editor` 使用 `begin screenshot-edit` 跳过动作条。
+- grabit 不自动安装；未安装时通知提示 `paru -S grabit-bin`，不改变现有截图流程。
+- i18n 三目录新增动作条文案并编译；`%1` 为指针勾选标记。
+
+验证：
+
+- 隔离嵌套 niri 加载真实 `RegionSelectionWindow`／`RegionSelectionService`：Space、Return →
+  accepted／save，Ctrl+C → copy，E → edit，P+Space → pointer=true，Esc → cancelled；
+  `screenshot-edit` 与 `record` → 立即 accepted／edit，不等待按键。该隔离环境只有一个输出，
+  多输出下的键盘焦点切换尚未实测。
+- 视觉截图 `/tmp/opencode/region-actions-visual2.png`：选择框、尺寸标签、底部动作条同时渲染。
+- 假 `qs`／`grim`／`satty`／`wl-copy` 集成：save 生成 `Screenshot-...png`、调用 wl-copy 且不启动
+  Satty；copy 无文件、无 Satty；edit 启动 Satty；pointer 传 `grim -c`；auto-editor 的 begin
+  动作为 `screenshot-edit`；grabit 菜单分别执行 `grabit --pin` 与 `grabit -e -c`。
+- `qmlformat` 检查通过；`check.sh` 改动范围通过，27 条 advisory warning，日志
+  `/tmp/clavis-check.6haLkI`；Python `py_compile` 通过；`lrelease` 生成 2838 条翻译，
+  0 条未完成。grabit 未安装，真实钉图／标注待安装后验收。
+
+## Waywallen 圆盘/渐隐过渡（2026-10-26）
+
+Waywallen 后端此前只调用 D-Bus，Clavis 的过渡区被隐藏，圆盘与自定义曲线无法使用。
+现在：
+
+- `WaywallenService` 用过滤后的 `dbus-monitor` 监听 `CurrentWallpaperId`，按实际 ID 去重后
+  发 `wallpaperChanged` 再刷新快照；5 秒轮询保留为兜底，探针忙时用 `probePending`
+  排队，避免丢事件。
+- 新增 `WaywallenTransitionService` 与 `Wallpaper/WaywallenTransition.qml`：临时
+  Background layer-shell 覆盖层在 Waywallen surface 之后创建，位于桌面卡片之下；
+  `ShaderEffectSource` 隐藏旧图，复用 `wp_disc.frag.qsb` / `wp_fade.frag.qsb`，
+  圆孔/渐隐区域输出透明像素，露出实时新壁纸。时长、customBezier、随机圆盘中心、
+  边缘平滑度与 `WallpaperTransitionSurface` 一致。
+- 旧图优先 `waywallen_status.py` 新增的 `transitionSource` 原图；视频、场景和项目预览
+  在 Clavis 上一张/下一张前用 `grim -o <输出>` 按屏预抓取，避免 512px 缓存模糊。
+- 先铺旧图再切换：`WaywallenService.armCycle()` 先准备 `progress: 0` 的旧图覆盖层，
+  等所有输出图片解码完成、各自提交两帧，再调用 `Next`/`Previous`，不再固定等 160 ms。
+  D-Bus ID 变化或调用成功返回只启动一次 singleton 动画，多个屏幕不各自重置进度。
+  换图期间拒绝重入，迟到通知不重新创建旧图；准备失败/超时直接切换，后端失败取消覆盖层。
+  准备超时为 3 s，后端等待超过 10 s 撤掉覆盖层，不凭计时器提前播放。
+- 无 `grim` 或抓取失败时仍会切换：有 512px 预览的视频/场景退回预览继续过渡，
+  连预览都没有的场景才直接切换、不显示覆盖层。
+- 设置 → 壁纸的过渡区在 Waywallen 下恢复，类型只列 None / Fade / Disc / Random；
+  切到 Waywallen 时把不支持的旧类型归一为 Disc。
+
+验证：
+- 隔离嵌套 niri 加载真实 QML，假 Waywallen 渐变背景加旧图；截到 progress≈0.08 的
+  圆孔（旧图在外、绿色新背景在内）和 fade 中间混合帧，透明区域与覆盖层级通过。
+- 同一夹具新增 `arm`/`begin` 拆分验证：`arm` 后覆盖层 `armed: true, playing: false,
+  progress: 0`，截图中旧图铺满、假新背景完全不可见；`begin` 后 `playing: true`，
+  截到圆孔，旧图在外、假新背景在内。证明“先铺旧图、再开始过渡”的时序成立。
+- `waywallen_status.py` `py_compile` 通过；`grim -o eDP-1` / `grim -o HDMI-A-1`
+  实测写出 1920×1080 PNG；`check.sh` changed scope 通过（27 条 advisory，新增 1 条为
+  Quickshell tooling VFS 尚未登记新 singleton 的提示，运行时配置已成功加载）。
+- 真实桌面未替用户切换壁纸，也未重启 Shell/Niri；待用户点上一张/下一张验收。
+
+后续补齐原生圆形过渡：支持 `GlobalSettings.transition` 的 daemon 通过原生 API 同步
+Grow/Fade/None 与时长，显示后端保留出场 GPU 帧，新帧就绪后开始扩圆，管理窗口和
+自动轮换也走同一路径。原生生效后禁用 Clavis 覆盖层，避免两套动画叠加；其余设置、
+插件 map 和圆心保留，写后读回，失败限速重试。旧 daemon 缺字段时只读探测、不写设置。
+原生只提供自身 InOutCubic，设置页提示且隐藏自定义曲线；Random 仅保留在旧覆盖层模式。
+
+旧后端的管理窗口/自动轮换仍不事后补旧图：要让这些入口播放圆形过渡，需升级 daemon
+与匹配显示后端；升级和重启单独确认，不由源码检查代为执行。隔离 Waywallen 0.5.0 +
+layer-shell 0.4.3 实测管理器 Apply 的 Grow：新图覆盖率单调从 0 到 1，截图为圆形，
+未出现退回旧图；插件设置保持不变。控制协议另有 5 项测试覆盖字段保留、旧版本只读、
+畸形输入、varint 及幂等写后读回。用户确认后真实环境已升级到 Waywallen 0.5.0 + layer-shell 0.4.3，双屏原生 Grow
+1800 ms 已启用。数据库 integrity_check 正常，71 个壁纸条目与 3 个库保留，所有原有
+插件设置值保持不变（新版为图片/视频新增 custom_extent 默认键）；插件文件未改动。
+仅重启 Waywallen，管理窗口已重新打开，Niri/Clavis 未重启；升级后用户自行切换的
+壁纸选择保持，不强制恢复早先选择。旧程序、配置、数据库及插件已完整备份。

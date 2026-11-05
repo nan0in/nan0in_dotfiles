@@ -1,0 +1,239 @@
+@import url("clavis-colors.css");
+
+/* Clavis glass: right sidebar, and a matching full empty-workspace card.
+ * Ordinary website documents retain their opaque browser surface. */
+
+:root {
+  color-scheme: light dark !important;
+  --clavis-glass-fill:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--clavis-primary) 10%, transparent), transparent 65%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--clavis-tertiary) 6%, transparent), transparent 70%),
+    color-mix(in srgb, var(--clavis-background) 42%, transparent);
+  --clavis-glass-border: color-mix(in srgb, var(--clavis-on-surface) 14%, transparent);
+  --clavis-glass-shadow: 0 4px 20px rgb(0 0 0 / 12%), inset 0 1px rgb(255 255 255 / 5%);
+  --clavis-search-fill: color-mix(in srgb, var(--clavis-surface-container) 84%, transparent);
+  --clavis-search-hover: color-mix(in srgb, var(--clavis-on-surface) 7%, transparent);
+  --clavis-search-selected: color-mix(in srgb, var(--clavis-primary) 17%, var(--clavis-surface-container));
+}
+
+/* Move the native full-window background behind just the content area.
+ * Its native gradient remains; an opaque native color backs that gradient.
+ * This prevents the page/frame from becoming translucent with the sidebar. */
+#zen-browser-background {
+  display: none !important;
+}
+
+#zen-main-app-wrapper {
+  background: transparent !important;
+}
+
+#zen-appcontent-wrapper {
+  background: var(--zen-main-browser-background) !important;
+  background-color: var(--zen-colors-tertiary, Canvas) !important;
+}
+
+/* Native Zen moves the toolbox; no RTL or CSS order hacks are needed. */
+#navigator-toolbox {
+  --zen-primary-color: var(--clavis-primary);
+  --toolbar-color: var(--clavis-on-surface);
+  --toolbox-textcolor: var(--clavis-on-surface);
+  --toolbarbutton-hover-background: var(--clavis-search-hover);
+  --toolbarbutton-border-radius: 9px;
+  color: var(--clavis-on-surface) !important;
+  font-family: var(--clavis-font) !important;
+  background: var(--clavis-glass-fill) !important;
+  border: 1px solid var(--clavis-glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--clavis-glass-shadow) !important;
+}
+
+#navigator-toolbox .zen-toolbar-background::before,
+#navigator-toolbox .zen-toolbar-background::after {
+  background: transparent !important;
+}
+
+#navigator-toolbox .zen-browser-grain {
+  display: block !important;
+  opacity: 0.03 !important;
+}
+
+#navigator-toolbox :is(#nav-bar, #TabsToolbar, #PersonalToolbar,
+  #zen-sidebar-top-buttons, #zen-sidebar-foot-buttons, #zen-workspaces-button) {
+  background-color: transparent !important;
+}
+
+#navigator-toolbox .tabbrowser-tab .tab-background {
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+#navigator-toolbox .tabbrowser-tab:hover .tab-background {
+  background: var(--clavis-search-hover) !important;
+}
+
+#navigator-toolbox .tabbrowser-tab[selected] .tab-background {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--clavis-on-surface) 14%, transparent), color-mix(in srgb, var(--clavis-on-surface) 7%, transparent)) !important;
+  border-color: var(--clavis-glass-border) !important;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 12%), inset 0 1px rgb(255 255 255 / 5%) !important;
+}
+
+/* Native address/search controls: keep geometry, actions and keyboard behavior. */
+:is(#urlbar, #searchbar) {
+  --toolbar-field-color: var(--clavis-on-surface);
+  --toolbar-field-text-color: var(--clavis-on-surface);
+  --toolbar-field-text-color-focus: var(--clavis-on-surface);
+  --toolbar-field-background-color: var(--clavis-search-fill);
+  --toolbar-field-background-color-focus: var(--clavis-search-fill);
+  --urlbarview-background-color-hover: var(--clavis-search-hover) !important;
+  --urlbarview-background-color-selected: var(--clavis-search-selected) !important;
+  --urlbarview-text-color-selected: var(--clavis-on-surface) !important;
+  --urlbarview-text-color-secondary: var(--clavis-on-surface-variant) !important;
+  --urlbarview-text-color-action: var(--clavis-primary) !important;
+  --urlbarview-separator-color: var(--clavis-glass-border) !important;
+  --urlbar-icon-border-radius: 9px !important;
+  --urlbar-inner-border-radius: 10px !important;
+  color: var(--clavis-on-surface) !important;
+  font-family: var(--clavis-font) !important;
+}
+
+#navigator-toolbox #urlbar:not([breakout-extend], [open], [zen-floating-urlbar="true"]) .urlbar-background,
+#searchbar {
+  background: color-mix(in srgb, var(--clavis-surface-container-high) 58%, transparent) !important;
+  border: 1px solid var(--clavis-glass-border) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 4%) !important;
+}
+
+#urlbar:is([breakout-extend], [open], [zen-floating-urlbar="true"]),
+#urlbar:is([breakout-extend], [open], [zen-floating-urlbar="true"]) .urlbar-background {
+  border-radius: 18px !important;
+}
+
+#urlbar:is([breakout-extend], [open], [zen-floating-urlbar="true"]) .urlbar-background {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--clavis-primary) 7%, transparent), transparent 65%),
+    var(--clavis-search-fill) !important;
+  border: 1px solid var(--clavis-glass-border) !important;
+  outline: none !important;
+  box-shadow: 0 18px 64px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 36%)), inset 0 1px rgb(255 255 255 / 8%) !important;
+  backdrop-filter: blur(28px) saturate(1.1) !important;
+}
+
+#urlbar[focused="true"] .urlbar-background,
+#searchbar:focus-within {
+  border-color: color-mix(in srgb, var(--clavis-primary) 62%, var(--clavis-outline-variant)) !important;
+}
+
+#urlbar .urlbar-input,
+#searchbar .searchbar-textbox {
+  color: var(--clavis-on-surface) !important;
+  caret-color: var(--clavis-primary) !important;
+}
+
+#urlbar .urlbar-input::placeholder {
+  color: var(--clavis-on-surface-variant) !important;
+  opacity: 1 !important;
+}
+
+#urlbar .urlbar-input::selection {
+  background: var(--clavis-primary) !important;
+  color: var(--clavis-on-primary) !important;
+}
+
+#urlbar .urlbarView {
+  background: transparent !important;
+  color: var(--clavis-on-surface) !important;
+}
+
+#urlbar .urlbarView-row {
+  border-radius: 10px !important;
+}
+
+#urlbar .urlbarView-row[selected] {
+  background-color: var(--clavis-search-selected) !important;
+  color: var(--clavis-on-surface) !important;
+  outline: 1px solid color-mix(in srgb, var(--clavis-primary) 32%, transparent) !important;
+  outline-offset: -1px !important;
+}
+
+#urlbar .urlbarView-row[row-selectable]:not([selected]):hover {
+  background-color: var(--clavis-search-hover) !important;
+}
+
+#urlbar .urlbarView-url {
+  color: var(--clavis-primary) !important;
+}
+
+/* Zen's native empty-workspace browser is explicitly transparent even when
+ * browser.tabs.allow_transparent_browser stays false for ordinary websites.
+ * The attribute is maintained by ZenSpaceManager on each location change. */
+:root[zen-has-empty-tab="true"] #zen-appcontent-wrapper {
+  background: var(--clavis-glass-fill) !important;
+  border: 1px solid var(--clavis-glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--clavis-glass-shadow) !important;
+  overflow: clip;
+}
+
+:root[zen-has-empty-tab="true"] :is(#zen-tabbox-wrapper, #tabbrowser-tabbox, #tabbrowser-tabpanels),
+:root[zen-has-empty-tab="true"] .browserSidebarContainer.deck-selected :is(.browserContainer, .browserStack),
+:root[zen-has-empty-tab="true"] .browserSidebarContainer.deck-selected,
+:root[zen-has-empty-tab="true"] browser[type="content"][transparent="true"] {
+  background: transparent !important;
+}
+
+:root[zen-has-empty-tab="true"] .browserSidebarContainer.deck-selected {
+  box-shadow: none !important;
+}
+
+/* No external empty-state logo, saturation filter or whole-page opacity from
+ * Transparent Zen: those would change the shared Clavis glass material. */
+:root[zen-has-empty-tab="true"] .browserSidebarContainer.deck-selected .browserStack {
+  background-image: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* The switcher shares the palette; search cards above apply on every page. */
+:root[zen-has-empty-tab="true"] #ctrlTab-panel {
+  --panel-background-color: color-mix(in srgb, var(--clavis-surface-container-high) 88%, transparent) !important;
+  --panel-border-color: var(--clavis-glass-border) !important;
+  --panel-border-radius: 16px !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #urlbar:is([breakout-extend], [open], [zen-floating-urlbar="true"]) .urlbar-background {
+    background: var(--clavis-surface-container) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(#urlbar, #searchbar) {
+    forced-color-adjust: auto !important;
+    --clavis-on-surface: CanvasText;
+    --clavis-on-surface-variant: CanvasText;
+    --clavis-primary: LinkText;
+    --clavis-on-primary: Canvas;
+    --clavis-surface-container: Canvas;
+    --clavis-search-fill: Canvas;
+    --clavis-search-selected: Highlight;
+    --clavis-glass-border: CanvasText;
+  }
+  #navigator-toolbox #urlbar .urlbar-background,
+  #searchbar {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  #urlbar .urlbarView-row[selected],
+  #urlbar .urlbarView-row[selected] .urlbarView-url {
+    color: HighlightText !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #navigator-toolbox .tabbrowser-tab .tab-background { transition: none !important; }
+}

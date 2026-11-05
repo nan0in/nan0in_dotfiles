@@ -124,6 +124,10 @@ Singleton {
                                                                                                                       "label": qsTr(
                                                                                                                                    "Random")
                                                                                                                   })]
+    // Waywallen's compositor-owned surface can only be revealed by the
+    // Clavis disc/fade overlay, not by the image-to-image transitions.
+    readonly property var waywallenTransitionTypes: root.transitionTypes.filter(option => ["none", "fade",
+    "disc", "random"].indexOf(option.value) !== -1)
     readonly property var transitionEasingModes: [({
                                                        "value": "linear",
                                                        "label": qsTr("Linear")

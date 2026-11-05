@@ -85,24 +85,41 @@ GTK4 只在应用启动时读取用户 CSS；切换主题后需重新打开 Naut
 桥接每 5 秒只读检查 Waywallen TOML、SQLite 中的当前选择和现有 layer-shell socket，
 不读取插件 cookie，不写数据库、不停止渲染器。预览是选中项目的缩略图，并非动态画面实时录制。
 桌面壁纸管理器的同一下拉现在提供 Waywallen / Quickshell / awww，始终可见。
-按选中的后端而非进程是否存在来切换：Waywallen 隐藏 Clavis 桌面背景表面，静态图片与过渡设置保留，
-切回后可继续使用；概览背景等独立功能不受影响。动态场景与视频的详细选项仍在 Waywallen 内调整。
-上一张／下一张接其原生 D-Bus 接口，不直接写外部数据库；不擅自结束外部管理器。
+按选中的后端而非进程是否存在来切换：Waywallen 隐藏 Clavis 桌面背景表面；过渡设置现在
+也用于 Waywallen 的临时圆盘/渐隐覆盖层，静态图片设置切回后继续使用；概览背景等独立
+功能不受影响。动态场景与视频的详细选项仍在 Waywallen 内调整。上一张／下一张接其原生
+D-Bus 接口。支持原生过渡时由 Waywallen 显示后端统一播放 Grow/Fade，覆盖管理窗口及自动轮换，
+Clavis 只同步类型/时长，不叠加覆盖层；旧后端保留先预铺旧图再调用 Next/Previous 的兜底，
+外部切换不事后补旧图；
+不直接写外部数据库；不擅自结束外部管理器。
 
-## 截图：niri 采集，Satty 编辑
+## 截图：niri/Clavis 采集，Satty 与 grabit 编辑
 
 | 快捷键 | 功能 |
 |---|---|
-| Print / Super+R | 选区 → Satty |
-| Ctrl+Print | 当前屏幕 → Satty |
-| Alt+Print | 当前窗口 → Satty |
-| Shift+Print | 区域、窗口、屏幕、全部屏幕、延迟、鼠标及可选 Spectacle |
+| Print / Super+R | 选区（Clavis 框选）→ Space 保存并复制 / Ctrl+C 仅复制 / E Satty 编辑 |
+| Ctrl+Print | 当前屏幕（niri UI）→ Space 保存并编辑 / Ctrl+C 仅复制 / P 指针 / Esc 取消 |
+| Alt+Print | 当前窗口（同上） |
+| Shift+Print | 区域、窗口、屏幕、全部屏幕、延迟、鼠标、Satty／Spectacle 与 grabit 钉图／标注菜单 |
 | Super+Alt+Print | 保留原生 niri 截图入口 |
 
 按你要求恢复更适合当前 Wayland 主题的原 Satty，沿用个人 Satty 配置，不另装 Gradia。
-截图仍由 niri/grim 完成；Satty 原生 Wayland 编辑。手动选 Spectacle 时仅编辑器走 XWayland，
+即时区域截图先由 Clavis 全屏框选：高对比十字（白线黑边）与贯穿参考线；松开鼠标后选择框
+保持，底部动作条提示 Space／Enter 保存、Ctrl+C 复制、E 编辑、P 指针、Esc 取消。Space／Enter
+写入 `XDG 图片目录/Screenshots/Screenshot-YYYY-MM-DD-HH-MM-SS.png` 并复制；Ctrl+C 只复制、
+不落盘；E 交给 Satty；P 切换是否用 `grim -c` 包含鼠标；Esc 取消；再次按下鼠标可重新框选。
+菜单中的「选取区域 → Satty 编辑」仍可跳过动作条直接编辑。窗口／全屏截图仍由 niri 捕获，
+niri UI 的 Space／Ctrl+C／P／Esc 语义相同；「5 秒后选区」保持 niri 截图 UI，因为它会先冻结
+画面，避免 Clavis 框选抢占焦点时关闭已展开的菜单。Clavis 未运行、框选正忙或 IPC 不可用时
+自动回退到 niri 截图 UI。Satty 原生 Wayland 编辑；手动选 Spectacle 时仅编辑器走 XWayland，
 无 DISPLAY 则回退 Satty，不修改桌面会话类型，也不把 Spectacle 的 KWin 捕获当成 niri 功能。
-每次截图独立临时目录；取消不打开旧图，不覆盖旧截图，原 niri 脚本与个人编辑器配置保留。
+
+菜单还提供 PixPin 风格入口：`grabit --pin` 选区后钉图，`grabit -e -c` 选区后标注并复制。
+grabit 是可选 AUR 包，不随 Clavis 安装；未安装时选择菜单项只会提示，不改变现有截图流程。
+安装：`paru -S grabit-bin`（或 `yay -S grabit-bin`）。每次截图独立临时目录；取消不打开旧图，
+不覆盖旧截图，原 niri 脚本与个人编辑器配置保留。
+`~/.config/niri-clavis/` 是安装器复制出的可写运行配置；源码更新后从 dotfiles 根目录运行
+`./scripts/setup-clavis.sh install` 同步，Shell QML 热加载不会更新 niri 侧脚本。
 
 ## 托盘折叠弹层与屏幕边缘绿线
 

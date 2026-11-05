@@ -38,3 +38,14 @@ Sleep callers can use `open(true)` to skip capture and lock with the style fallb
 A sleep request also cancels an already pending capture before acquiring the lock.
 While locking/locked, WidgetState suppresses native tooltips and dismisses transient menus.
 This avoids remapping stale popup parents during output power transitions.
+
+File-triggered Shell reloads are suspended from pre-lock capture until authenticated
+unlock, then the previous `Quickshell.watchFiles` preference is restored. This
+prevents automatic reloads from destroying the active Wayland lock owner. Edits
+saved while locked stay on disk; save again or explicitly reload after unlocking
+to load them. Never unlock from `Component.onDestruction` to permit a reload.
+
+The niri profile's `lock.py --resume` verifies/reacquires a password lock before
+redrawing. It shares the serialized entry with normal/sleep locking, preserves
+existing authentication, and retains the independent swaylock fallback. A failed
+acquisition returns a failure status rather than reporting a successful redraw.

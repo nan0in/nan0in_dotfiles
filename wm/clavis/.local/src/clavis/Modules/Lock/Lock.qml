@@ -164,6 +164,10 @@ Scope {
         }
     }
 
+    LockReloadGuard {
+        locked: root.active
+    }
+
     Binding {
         target: WindowPreviewService
         property: "suspended"

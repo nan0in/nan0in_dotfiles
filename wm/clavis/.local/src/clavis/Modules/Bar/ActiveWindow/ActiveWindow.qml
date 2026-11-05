@@ -1,158 +1,228 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
 import Clavis.Niri
-import qs.Common
-import qs.Components
 import qs.Services
+import qs.Common
 import qs.Widgets.common
 
-TopBarPill {
+// The bar retains its layout slot, but the title has its own Wayland surface.
+// The compositor selects local/capture-only surfaces in the SAME frame as
+// the excluded window, without a polling race.
+Item {
     id: root
 
+    readonly property bool captureIsolatedSurface: true
+    property bool animateResize: true
+    // Drive the visible surface itself with the original TopBarPill animation.
+    // The bar slot follows that size; an invisible proxy must not own the clock.
+    readonly property var activeTitleItem: {
+        const owner = ScreencastTitleService.supported ? 0 : (root.focusedWindow.id || 0);
+        for (const panel of localTitleVariants.instances) {
+            if (panel.modelData === owner)
+                return panel.titleItem;
+        }
+        return null;
+    }
+
+    property bool geometryReady: false
+    property real surfaceScale: 1
     property bool vertical: false
     property real maximumTitleWidth: 250
-    readonly property string edge: PersonalizationConfig.barPosition
-    readonly property var activeWindow: Niri.focusedWindow
-    readonly property string activeTitle: activeWindow.title || qsTr("Desktop")
-    readonly property string activeIcon: activeWindow.iconPath || ""
-    readonly property string activeAppName: activeWindow.appName || activeWindow.appId || ""
-    readonly property bool isDesktop: !activeWindow.id
-    readonly property string verticalAppName: activeAppName || qsTr("Desktop")
-    readonly property bool verticalAppNameIsCjk: root.containsCjk(verticalAppName)
-    readonly property string detailedTooltipText: activeAppName && activeAppName !== activeTitle
-                                                  ? activeAppName + "\n" + activeTitle : activeTitle
+    readonly property var hostWindow: root.QsWindow.window
+    readonly property var focusedWindow: Niri.focusedWindow
+    property rect surfaceGeometry: Qt.rect(0, 0, 1, 1)
+    property rect contentGeometry: Qt.rect(0, 0, 1, 1)
 
-    function containsCjk(value) {
-        const cjkPattern =
-              /[\u2e80-\u2fff\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]/;
-        return cjkPattern.test(String(value || ""));
+    implicitWidth: activeTitleItem ? activeTitleItem.width : measurement.implicitWidth
+    implicitHeight: activeTitleItem ? activeTitleItem.height : measurement.implicitHeight
+
+    function syncGeometry() {
+        const host = root.hostWindow;
+        if (!host || !host.screen || root.width <= 0 || root.height <= 0) {
+            root.geometryReady = false;
+            return;
+        }
+        const point = root.mapToItem(host.contentItem, 0, 0);
+        const end = root.mapToItem(host.contentItem, root.width, root.height);
+        // PanelWindow has no global x/y on Wayland. Derive the host origin
+        // from its declared screen-edge anchors instead, in screen-local units.
+        const anchor = host.anchors;
+        const margin = host.margins;
+        const left = Number(margin.left) || 0;
+        const right = Number(margin.right) || 0;
+        const top = Number(margin.top) || 0;
+        const bottom = Number(margin.bottom) || 0;
+        const originX = anchor.left ? left : (anchor.right ? host.screen.width - host.width - right : (host.screen.width - host.width) / 2);
+        const originY = anchor.top ? top : (anchor.bottom ? host.screen.height - host.height - bottom : (host.screen.height - host.height) / 2);
+        // Keep the Wayland surface the size of the parent bar. Resizing it on
+        // every animation frame races configure/commit and blanks its buffer.
+        const x = Math.round(originX);
+        const y = Math.round(originY);
+        const width = Math.max(1, host.width);
+        const height = Math.max(1, host.height);
+        root.geometryReady = [x, y, width, height].every(Number.isFinite);
+        if (!root.geometryReady)
+            return;
+        root.surfaceScale = (end.x - point.x) / root.width;
+        root.surfaceGeometry = Qt.rect(x, y, width, height);
+        root.contentGeometry = Qt.rect(point.x, point.y, end.x - point.x, end.y - point.y);
     }
 
-    function limitedVerticalTitle(value) {
-        const characters = Array.from(String(value || ""));
-        const limit = 14;
-        if (characters.length > limit)
-            return characters.slice(0, limit - 1).concat(["…"]).join("");
+    ActiveWindowContent {
+        id: measurement
 
-        return characters.join("");
+        // Natural target size only; the visible title interpolates it once.
+        animateResize: false
+
+        // Measurement only: no title or icon is ever painted in the bar surface.
+        opacity: 0
+        enabled: false
+        activeWindow: root.focusedWindow
+        vertical: root.vertical
+        maximumTitleWidth: root.maximumTitleWidth
     }
 
-    function stackedVerticalTitle(value) {
-        return Array.from(root.limitedVerticalTitle(value)).join("\n");
+    FrameAnimation {
+        running: !!root.hostWindow && root.hostWindow.visible
+        onTriggered: root.syncGeometry()
     }
 
-    implicitHeight: vertical ? layout.implicitHeight + 2 * root.pillPadding : root.pillThickness
-    implicitWidth: vertical ? root.pillThickness : layout.implicitWidth + 2 * root.pillPadding
+    // v2 filters the local title by virtual capture focus, so ID 0 can be one
+    // permanently mapped surface. Text changes and resize animation happen in
+    // the same scene graph, without replacing a window on each focus change.
+    // Keep the per-owner path only for older compositors that require the ID.
+    Variants {
+        id: localTitleVariants
+        model: ScreencastTitleService.supported ? [0] : ScreencastTitleService.windowIds
+        delegate: Component {
+            PanelWindow {
+                id: titlePanel
+                property alias titleItem: titleContent
 
-    GridLayout {
-        id: layout
+                required property var modelData
+                screen: root.hostWindow ? root.hostWindow.screen : null
+                visible: (ScreencastTitleService.supported || modelData === (root.focusedWindow.id || 0)) && root.geometryReady && !!root.hostWindow && root.hostWindow.visible && root.visible && !WidgetState.sessionLocked
+                color: "transparent"
+                implicitWidth: root.surfaceGeometry.width
+                implicitHeight: root.surfaceGeometry.height
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.layer: root.hostWindow ? root.hostWindow.WlrLayershell.layer : WlrLayer.Top
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                WlrLayershell.namespace: "clavis-active-window-title-" + modelData
+                anchors.top: true
+                anchors.left: true
+                margins {
+                    left: root.surfaceGeometry.x
+                    top: root.surfaceGeometry.y
+                }
 
-        anchors.centerIn: parent
-        columns: root.vertical ? 1 : 2
-        rowSpacing: Sizes.barLabelSpacing
-        columnSpacing: Sizes.barLabelSpacing
+                ActiveWindowContent {
+                    id: titleContent
 
-        Item {
-            Layout.preferredWidth: Sizes.barControlCircleSize
-            Layout.preferredHeight: Sizes.barControlCircleSize
-            Layout.alignment: Qt.AlignCenter
-            visible: root.vertical || root.isDesktop || root.activeIcon !== "" || root.activeAppName !== ""
+                    // Interpolate actual geometry inside the visible scene graph.
+                    // Its natural target comes from an independent measurement,
+                    // avoiding a layout -> implicit size -> layout feedback loop.
+                    animateResize: false
+                    x: root.contentGeometry.x
+                    y: root.contentGeometry.y
+                    scale: root.surfaceScale
+                    transformOrigin: Item.TopLeft
+                    width: measurement.implicitWidth
+                    height: measurement.implicitHeight
 
-            Image {
-                id: appIcon
+                    Behavior on width {
+                        enabled: root.animateResize && titleContent.resizeAnimationReady
+                        NumberAnimation {
+                            duration: Appearance.animation.standard.duration
+                            easing.type: Appearance.animation.standard.type
+                            easing.bezierCurve: Appearance.animation.standard.bezierCurve
+                        }
+                    }
+                    Behavior on height {
+                        enabled: root.animateResize && titleContent.resizeAnimationReady
+                        NumberAnimation {
+                            duration: Appearance.animation.standard.duration
+                            easing.type: Appearance.animation.standard.type
+                            easing.bezierCurve: Appearance.animation.standard.bezierCurve
+                        }
+                    }
+                    activeWindow: (ScreencastTitleService.supported || titlePanel.modelData === (root.focusedWindow.id || 0)) ? root.focusedWindow : (ScreencastTitleService.windowSnapshots[titlePanel.modelData] || ({}))
+                    vertical: root.vertical
+                    maximumTitleWidth: root.maximumTitleWidth
+                }
 
-                anchors.centerIn: parent
-                width: Sizes.barIconSize
-                height: Sizes.barIconSize
-                source: root.activeIcon
-                sourceSize.width: Sizes.barIconSize * 2
-                sourceSize.height: Sizes.barIconSize * 2
-                fillMode: Image.PreserveAspectFit
-                asynchronous: true
-                smooth: true
-                visible: root.activeIcon !== "" && status !== Image.Error
-            }
+                CompositorBlurRegion {
+                    targetWindow: titlePanel
+                    backgroundItem: titleContent
+                    radius: titleContent.radius
+                }
 
-            MaterialSymbol {
-                anchors.fill: parent
-                text: "desktop_windows"
-                iconSize: Sizes.barIconSize
-                color: Appearance.colors.colPrimary
-                visible: root.isDesktop
-            }
-
-            Text {
-                anchors.centerIn: parent
-                text: root.activeAppName.charAt(0).toUpperCase()
-                color: Appearance.colors.colPrimary
-                font.pixelSize: FontSizes.size("activeInitial")
-                font.bold: true
-                visible: !root.isDesktop && !appIcon.visible
+                mask: Region {
+                    item: titleContent
+                }
             }
         }
+    }
+    // Extra surfaces are input-transparent and capture-only. The compositor
+    // chooses ONE by actual scene stacking; no shell polling decides privacy.
+    Loader {
+        active: ScreencastTitleService.supported
+        sourceComponent: Variants {
+            model: ScreencastTitleService.windowIds
 
-        Item {
-            implicitWidth: root.vertical ? (root.verticalAppNameIsCjk ? verticalCjkTitle.implicitWidth :
-                                                                        verticalRotatedTitle.implicitHeight) :
-                                           horizontalTitle.implicitWidth
-            implicitHeight: root.vertical ? (root.verticalAppNameIsCjk ? verticalCjkTitle.implicitHeight :
-                                                                         verticalRotatedTitle.implicitWidth) :
-                                            horizontalTitle.implicitHeight
-            Layout.maximumWidth: root.maximumTitleWidth
-            Layout.alignment: Qt.AlignCenter
+            delegate: Component {
+                PanelWindow {
+                    id: capturePanel
 
-            Text {
-                id: horizontalTitle
+                    required property var modelData
+                    readonly property var ownerWindow: {
+                        return ScreencastTitleService.windowSnapshots[modelData] || ({});
+                    }
+                    screen: root.hostWindow ? root.hostWindow.screen : null
+                    visible: root.geometryReady && !!root.hostWindow && root.hostWindow.visible && root.visible && !WidgetState.sessionLocked
+                    color: "transparent"
+                    implicitWidth: root.surfaceGeometry.width
+                    implicitHeight: root.surfaceGeometry.height
+                    exclusionMode: ExclusionMode.Ignore
+                    WlrLayershell.layer: root.hostWindow ? root.hostWindow.WlrLayershell.layer : WlrLayer.Top
+                    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                    WlrLayershell.namespace: "clavis-capture-window-title-" + modelData
+                    anchors.top: true
+                    anchors.left: true
+                    margins {
+                        left: root.surfaceGeometry.x
+                        top: root.surfaceGeometry.y
+                    }
+                    mask: Region {
+                        item: null
+                    }
 
-                anchors.fill: parent
-                text: root.activeTitle
-                font.family: Fonts.ui
-                font.pointSize: FontSizes.size("activeTitle")
-                color: Appearance.colors.colOnSurface
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                visible: !root.vertical
-            }
+                    ActiveWindowContent {
+                        id: captureContent
 
-            Text {
-                id: verticalCjkTitle
+                        enabled: false
+                        animateResize: false
+                        x: root.contentGeometry.x
+                        y: root.contentGeometry.y
+                        scale: root.surfaceScale
+                        transformOrigin: Item.TopLeft
+                        width: root.width
+                        height: root.height
+                        activeWindow: capturePanel.ownerWindow
+                        vertical: root.vertical
+                        maximumTitleWidth: root.maximumTitleWidth
+                    }
 
-                anchors.centerIn: parent
-                text: root.stackedVerticalTitle(root.verticalAppName)
-                font.family: Fonts.ui
-                font.pointSize: FontSizes.size("activeTitle")
-                color: Appearance.colors.colOnSurface
-                horizontalAlignment: Text.AlignHCenter
-                lineHeight: 0.9
-                visible: root.vertical && root.verticalAppNameIsCjk
-            }
-
-            Text {
-                id: verticalRotatedTitle
-
-                anchors.centerIn: parent
-                text: root.limitedVerticalTitle(root.verticalAppName)
-                font.family: Fonts.ui
-                font.pointSize: FontSizes.size("activeTitle")
-                color: Appearance.colors.colOnSurface
-                rotation: root.edge === "left" ? -90 : 90
-                visible: root.vertical && !root.verticalAppNameIsCjk
+                    CompositorBlurRegion {
+                        targetWindow: capturePanel
+                        backgroundItem: captureContent
+                        radius: captureContent.radius
+                    }
+                }
             }
         }
-    }
-
-    MouseArea {
-        id: activeHover
-
-        anchors.fill: parent
-        enabled: root.vertical
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
-    }
-
-    PopupToolTip {
-        extraVisibleCondition: root.vertical && activeHover.containsMouse
-        text: root.detailedTooltipText
     }
 }

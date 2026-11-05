@@ -28,6 +28,15 @@ WidgetPanel {
     readonly property var toggleRows: rowsForToggles(QuickToggleConfig.toggles)
     readonly property var toggleRowKeys: toggleRows.map((row, index) => index)
 
+    Connections {
+        target: WidgetState
+
+        function onQuickSettingsOpenChanged() {
+            if (WidgetState.quickSettingsOpen)
+                PowerProfileService.refresh();
+        }
+    }
+
     function openControlCenter() {
         WidgetState.closeAllPopups();
         ControlCenterService.open();
@@ -87,6 +96,8 @@ WidgetPanel {
             return qsTr("Appearance");
         case "dnd":
             return qsTr("Do not disturb");
+        case "powerSaver":
+            return qsTr("Power saver");
         default:
             return type;
         }
@@ -94,6 +105,8 @@ WidgetPanel {
 
     function subtitleForType(type) {
         switch (type) {
+        case "powerSaver":
+            return PowerProfileService.available ? "" : qsTr("Unavailable");
         case "night":
             return !DisplayColor.available ? qsTr("Unavailable") : DisplayColor.preferences.nightEnabled
                                              ? qsTr("%1 K").arg(DisplayColor.schedule.temperature) : "";
@@ -127,6 +140,8 @@ WidgetPanel {
 
     function iconForType(type) {
         switch (type) {
+        case "powerSaver":
+            return "energy_savings_leaf";
         case "night":
             return "nightlight";
         case "network":
@@ -151,6 +166,8 @@ WidgetPanel {
 
     function toggledForType(type) {
         switch (type) {
+        case "powerSaver":
+            return PowerProfileService.powerSaver;
         case "night":
             return DisplayColor.preferences.nightEnabled;
         case "network":
@@ -174,6 +191,8 @@ WidgetPanel {
 
     function availableForType(type) {
         switch (type) {
+        case "powerSaver":
+            return PowerProfileService.available && !PowerProfileService.busy;
         case "night":
             return DisplayColor.ready && DisplayColor.available;
         case "network":
@@ -187,6 +206,9 @@ WidgetPanel {
 
     function triggerType(type) {
         switch (type) {
+        case "powerSaver":
+            PowerProfileService.togglePowerSaver();
+            break;
         case "night":
             DisplayColor.setPreference("nightEnabled", !DisplayColor.preferences.nightEnabled);
             break;
@@ -382,6 +404,8 @@ WidgetPanel {
                                     }
 
                                     QuickToggleButton {
+                                        id: quickToggle
+
                                         required property var modelData
                                         required property int index
                                         Layout.alignment: Qt.AlignTop
@@ -403,6 +427,13 @@ WidgetPanel {
                                         cellSpacing: root.toggleSpacing
                                         cellSize: toggleSize
                                         tooltipText: root.tooltipForType(toggleType)
+
+                                        InlineBusyIndicator {
+                                            anchors.right: parent.right
+                                            anchors.top: parent.top
+                                            busy: quickToggle.toggleType === "powerSaver"
+                                                  && PowerProfileService.busy
+                                        }
 
                                         onTriggered: {
                                             if (!root.editMode)
@@ -427,6 +458,13 @@ WidgetPanel {
                         }
                     }
                 }
+            }
+
+            InlineStatusBanner {
+                Layout.fillWidth: true
+                visible: PowerProfileService.lastError.length > 0
+                tone: "error"
+                message: PowerProfileService.lastError
             }
 
             SettingsSection {

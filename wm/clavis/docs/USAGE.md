@@ -34,8 +34,8 @@
 
 ## 3. 截图、文字识别与录屏
 
-- Super+R / Print：框选 → Satty 编辑；Ctrl+Print 为屏幕，Alt+Print 为窗口。Shift+Print 打开高级截图菜单。
-- Satty 提供标注、复制和另存为；菜单可选择 Spectacle，原配置及其快捷操作保持不变。详见 [截图与桌面集成](DESKTOP-INTEGRATION.md)。
+- Super+R / Print：框选后按 Space／Enter 保存并复制、Ctrl+C 仅复制、E 用 Satty 编辑、P 切换指针、Esc 取消；Ctrl+Print 为屏幕，Alt+Print 为窗口。Shift+Print 打开高级截图菜单。
+- Satty 提供标注、复制和另存为；菜单可选择 Spectacle，另有可选的 grabit PixPin 风格钉图／标注入口（需自行安装 AUR `grabit-bin`）。原配置及其快捷操作保持不变。详见 [截图与桌面集成](DESKTOP-INTEGRATION.md)。
 - Super+Shift+A：框选 → Tesseract 简中/英文 OCR → 复制文字。
 - Super+Shift+R：框选并开始无音频录屏；再按同键停止。录屏 backend 状态：
 

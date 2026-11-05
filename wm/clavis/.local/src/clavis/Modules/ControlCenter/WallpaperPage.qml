@@ -23,6 +23,9 @@ StyledFlickable {
     property string selectedOverviewOutput: ""
     readonly property bool desktopUsesWaywallen: PersonalizationConfig.desktopWallpaperBackend === "waywallen"
     readonly property bool desktopUsesAwww: PersonalizationConfig.desktopWallpaperBackend === "awww"
+    readonly property string waywallenTransitionValue: ["none", "fade", "disc", "random"].indexOf(
+        PersonalizationConfig.wallpaperTransitionType) !== -1 ? PersonalizationConfig.wallpaperTransitionType :
+                                                                "disc"
     readonly property bool awwwStepSupported: AwwwWallpaperService.supportsStep(
                                                   PersonalizationConfig.awwwDesktopTransitionType)
     readonly property bool awwwDurationSupported: AwwwWallpaperService.supportsDuration(
@@ -523,7 +526,6 @@ StyledFlickable {
 
         Section {
             id: searchSection2
-            visible: !root.desktopUsesWaywallen
             title: searchAnchor2.title
             SettingsSearchAnchor {
                 id: searchAnchor2
@@ -561,11 +563,18 @@ StyledFlickable {
                         StyledButtonGroup {
                             Layout.alignment: Qt.AlignHCenter
                             model: root.desktopUsesAwww ? PersonalizationConfig.awwwTransitionTypes.slice(0,
-                                                                                                          5) : PersonalizationConfig.transitionTypes.slice(
-                                                              0, 5)
+                                                                                                          5) : root.desktopUsesWaywallen
+                                                          ? PersonalizationConfig.waywallenTransitionTypes.filter(
+                                                                option => !WaywallenService.nativeTransitions
+                                                                          || option.value !== "random") :
+                                                            PersonalizationConfig.transitionTypes.slice(0, 5)
                             currentValue: root.desktopUsesAwww
                                           ? PersonalizationConfig.awwwDesktopTransitionType :
-                                            PersonalizationConfig.wallpaperTransitionType
+                                            root.desktopUsesWaywallen ? (WaywallenService.nativeTransitions
+                                                                         && root.waywallenTransitionValue
+                                                                         === "random" ? "disc" :
+                                                                                        root.waywallenTransitionValue) :
+                                                                        PersonalizationConfig.wallpaperTransitionType
                             horizontalPadding: 24
                             onValueSelected: value => {
                                 if (root.desktopUsesAwww)
@@ -577,6 +586,7 @@ StyledFlickable {
 
                         StyledButtonGroup {
                             Layout.alignment: Qt.AlignHCenter
+                            visible: !root.desktopUsesWaywallen
                             model: root.desktopUsesAwww ? PersonalizationConfig.awwwTransitionTypes.slice(5,
                                                                                                           10) : PersonalizationConfig.transitionTypes.slice(
                                                               5, 9)
@@ -755,9 +765,17 @@ StyledFlickable {
                 }
             }
 
+            InlineStatusBanner {
+                Layout.fillWidth: true
+                visible: root.desktopUsesWaywallen && WaywallenService.nativeTransitions
+                tone: "info"
+                message: qsTr("Waywallen uses its native easing curve for all wallpaper changes.")
+            }
+
             ColumnLayout {
                 id: bezierSetting
 
+                visible: !(root.desktopUsesWaywallen && WaywallenService.nativeTransitions)
                 Layout.fillWidth: true
                 spacing: 10
                 opacity: root.sharedTransitionParametersEnabled ? 1 : 0.45

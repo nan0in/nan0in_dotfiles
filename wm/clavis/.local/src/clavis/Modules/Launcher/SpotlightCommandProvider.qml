@@ -20,11 +20,12 @@ QtObject {
             id: entry.id,
             title: SpotlightCatalog.commandTitle(entry),
             icon: entry.icon,
-            subtitle: Commands.available(entry, sessionState) ? "/" + entry.slashName : qsTr(
-                                                                    "Available in %1 only").arg(entry.scope
-                                                                                                === "apps"
-                                                                                                ? qsTr("Apps") :
-                                                                                                  qsTr("Clipboard")),
+            subtitle: Commands.available(entry, sessionState) ? ([entry.slashName].concat(entry.aliases
+                                                                                          || [])).map(name
+                                                                                                      => "/" + name).join(
+                                                                    " · ") : qsTr("Available in %1 only").arg(
+                                                                    entry.scope === "apps" ? qsTr("Apps") :
+                                                                                             qsTr("Clipboard")),
             entry: entry
         }));
     }

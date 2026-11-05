@@ -1,1 +1,4 @@
 // Personal additions / final overrides. Never replaced by the installer.
+
+// Zen acrylic chrome: scoped rules, no whole-window fading.
+include optional=true "clavis/zen-browser.kdl"

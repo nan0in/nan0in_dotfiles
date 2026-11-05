@@ -1,5 +1,7 @@
 // Selected by the normal niri.service at next login; old config remains untouched.
 // Personal compositor settings and migrated Hyprland bindings take priority.
+// Optional defaults: personal and app-specific rules below can override them.
+include optional=true "desktop-motion.kdl"
 include "personal-base.kdl"
 include "shell-binds.kdl"
 include "compat-rules.kdl"
@@ -24,3 +26,6 @@ include optional=true "clavis/window-appearance.kdl"
 
 // Your final overrides belong here, not in the upstream source.
 include "local.kdl"
+
+// Discrete-only MUX mode; independent of AC/battery power.
+include optional=true "gpu-session.kdl"

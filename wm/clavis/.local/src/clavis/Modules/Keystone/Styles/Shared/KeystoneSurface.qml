@@ -1703,6 +1703,7 @@ Variants {
 
                         keyboardActive: root.isToolsMode && !root.recordingLaunchPending
                         retainForRecording: styleSurface.fullDisplay
+                        targetScreen: keystoneWindow.screen
                         anchors.top: parent.top
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: implicitWidth

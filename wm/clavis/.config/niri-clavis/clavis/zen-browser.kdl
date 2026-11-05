@@ -1,0 +1,12 @@
+// Zen supplies alpha only in its browser chrome; webpages stay fully opaque.
+// Keep window opacity at 1 and blur behind the transparent Wayland surface.
+window-rule {
+    match app-id="^zen$"
+    opacity 1.0
+    background-effect { blur true; }
+}
+
+window-rule {
+    match app-id="^zen$" title="^Picture-in-Picture$"
+    open-floating true
+}

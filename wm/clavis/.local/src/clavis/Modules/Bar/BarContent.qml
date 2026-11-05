@@ -13,19 +13,10 @@ Item {
     property int itemRevision: 0
     // The island is an independent layer surface. Keep a real center gap on
     // shared horizontal edges, including narrow or scaled monitors.
-    readonly property bool sharesKeystoneEdge: !vertical && PersonalizationConfig.keystoneEnabled
-                                               && PersonalizationConfig.keystonePosition === axis.edge
-    readonly property real sectionCapacity: sharesKeystoneEdge ? Math.max(1, (width
-                                                                              - PersonalizationConfig.keystoneCompactLength
-                                                                              - 64) / 2
-                                                                          - PersonalizationConfig.barInsetPadding) :
-                                                                 width
+    readonly property bool sharesKeystoneEdge: !vertical && PersonalizationConfig.keystoneEnabled && PersonalizationConfig.keystonePosition === axis.edge
+    readonly property real sectionCapacity: sharesKeystoneEdge ? Math.max(1, (width - PersonalizationConfig.keystoneCompactLength - 64) / 2 - PersonalizationConfig.barInsetPadding) : width
     // These implicit extents are independent of the shortened visual band.
-    readonly property real minimumLength: (vertical ? leadingSection.implicitHeight
-                                                      + trailingSection.implicitHeight :
-                                                      leadingSection.implicitWidth
-                                                      + trailingSection.implicitWidth) + 2
-                                          * PersonalizationConfig.barInsetPadding + 8
+    readonly property real minimumLength: (vertical ? leadingSection.implicitHeight + trailingSection.implicitHeight : leadingSection.implicitWidth + trailingSection.implicitWidth) + 2 * PersonalizationConfig.barInsetPadding + 8
     readonly property Item leadingInputRegionItem: leadingSection
     readonly property Item trailingInputRegionItem: trailingSection
     readonly property var backgroundItems: {
@@ -33,7 +24,7 @@ Item {
         const items = [];
         for (let index = 0; index < componentInstantiator.count; index += 1) {
             const loader = componentInstantiator.objectAt(index);
-            if (loader && loader.item)
+            if (loader && loader.item && !loader.item.captureIsolatedSurface)
                 items.push(loader.item);
         }
         return items;
@@ -91,8 +82,7 @@ Item {
 
             required property string modelData
             readonly property int leadingIndex: PersonalizationConfig.barLeadingComponents.indexOf(modelData)
-            readonly property int trailingIndex: PersonalizationConfig.barTrailingComponents.indexOf(
-                                                     modelData)
+            readonly property int trailingIndex: PersonalizationConfig.barTrailingComponents.indexOf(modelData)
             readonly property int zoneIndex: leadingIndex >= 0 ? leadingIndex : trailingIndex
 
             componentId: modelData

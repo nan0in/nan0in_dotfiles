@@ -113,7 +113,7 @@ def main():
     piano = Path.home() / ".cows/piano.cow"
     if not piano.is_file():
         # stow also makes the repository's piano.cow available here.
-        piano = Path.home() / "piano.cow"
+        piano = Path.home() / ".local/share/cows/piano.cow"
     args = ["cowsay", "-n"]
     if piano.is_file():
         args += ["-f", str(piano)]
