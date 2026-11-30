@@ -9,6 +9,16 @@ StyledFlickable {
 
     signal sectionRequested(string section)
 
+    function idleSummary() {
+        if (!IdleService.keepAwake)
+            return qsTr("Lock %1 · sleep %2").arg(IdleService.lockEnabled ? qsTr("on") : qsTr("off"),
+                                                  IdleService.suspendEnabled ? qsTr("on") : qsTr("off"));
+        if (IdleService.snoozeUntil > 0)
+            return qsTr("Idle paused until %1").arg(Qt.formatDateTime(new Date(IdleService.snoozeUntil),
+                                                                      "MM-dd HH:mm"));
+        return qsTr("Idle paused until switched off");
+    }
+
     clip: true
     contentWidth: width
     contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
@@ -74,6 +84,15 @@ StyledFlickable {
                 text: SpotlightCatalog.title("general.effects")
                 trailingIconName: "chevron_right"
                 onClicked: root.sectionRequested("effects")
+            }
+
+            SettingsActionRow {
+                Layout.fillWidth: true
+                iconName: "lock_clock"
+                text: SpotlightCatalog.title("general.power-idle")
+                description: root.idleSummary()
+                trailingIconName: "chevron_right"
+                onClicked: root.sectionRequested("power-idle")
             }
         }
 

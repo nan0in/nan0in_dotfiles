@@ -418,4 +418,12 @@ binds {
 Super_L repeat=false {
     spawn "qs" "-c" "clavis" "ipc" "call" "spotlight" "toggle";
 };
+
+Super+Shift+p repeat=false {
+    spawn "busctl" "--user" "call" "org.waywallen.waywallen.Daemon" "/org/waywallen/waywallen/Daemon" "org.waywallen.waywallen.Daemon1" "Previous";
+};
+
+Super+Shift+n repeat=false {
+    spawn "busctl" "--user" "call" "org.waywallen.waywallen.Daemon" "/org/waywallen/waywallen/Daemon" "org.waywallen.waywallen.Daemon1" "Next";
+};
 };

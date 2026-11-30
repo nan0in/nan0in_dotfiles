@@ -196,6 +196,7 @@ niri 的平铺是横向滚动的“列”，不是 Hyprland 的 dwindle 二叉�
 
 - `Super+Ctrl+N`：Wi-Fi／已保存连接／有线连接相关设置；认证走保留的 polkit agent。
 - `Super+A`：网络、蓝牙、音频、亮度快捷开关；图标旁的详情进入连接列表。
+  顶部「USB 外设」列出已接入的 U 盘和 USB 外设；插入时按现有勿扰设置提示，拔出后从列表移除。登录或刷新 Shell 不会重复提示已有设备。
 - 托盘 `nm-applet`：备用的 NetworkManager 图形入口。
 - `nm-connection-editor`：更完整的连接配置，适合静态 IP、DNS、VPN 等高级项目。
 - `nmtui`：无图形面板时的终端连接编辑工具。

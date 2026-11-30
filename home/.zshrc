@@ -371,3 +371,18 @@ esac
 
 # ICT native HarmonyOS toolchain (user-requested setup)
 [ -r /mnt/d/ICT-dev-env/env.sh ] && source /mnt/d/ICT-dev-env/env.sh
+
+# ---- portmap: 把远端服务的端口映射到 localhost ----
+# 上游地址与端口写在 ~/.local/share/portmap/portmap.sh（本机脚本，不入库）；
+# 需要覆盖上游时在 ~/.zshrc.secrets 里 export RIP=<host>。
+# 用法: portmap [status|start|stop|restart]   (默认 status)
+portmap() {
+  local script="$HOME/.local/share/portmap/portmap.sh"
+  [[ -x "$script" ]] || { echo "portmap: 未找到 $script" >&2; return 1; }
+  "$script" "${1:-status}"
+}
+
+# QODER_DISPATCHER_PATH v1
+path=("$HOME/.qoder/entry" ${path:#"$HOME/.qoder/entry"})
+export PATH
+# END QODER_DISPATCHER_PATH v1

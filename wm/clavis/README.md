@@ -19,7 +19,8 @@ niri 服务下次启动时的 `NIRI_CONFIG=~/.config/niri-clavis/config.kdl`。
 保留 fcitx5、polkit、托盘应用、niri-idle/niri-sleep-lock。
 旧 Waybar/Mako/Vicinae/Waywallen 未卸载、修改或 disable，但不由新启动流程启动；
 Clavis 提供面板、通知、Spotlight、壁纸。旧动态壁纸资源保留，不自动接管。
-Clavis 自身 idle policy 默认关闭，继续使用已有 swayidle（Clavis 锁屏，swaylock 故障兜底），避免双重锁屏。
+闲置策略由 niri-idle.service 中的 idle-run.py 统一执行，读取 Clavis 设置里的
+`settings/idle-policy.json`；Shell 自身不再跑第二套计时器。
 Super+L、合盖、闲置与睡眠前调用 niri-clavis/scripts/lock.py，读取设置中的锁屏样式。
 睡眠前跳过截图等待；独立监测进程在锁屏崩溃时接管。Super+Alt+L 为红屏时仍可用的 swaylock 应急恢复键。
 真实密码解锁和休眠恢复仍需会话验收；原 niri 配置与锁屏脚本不改动。

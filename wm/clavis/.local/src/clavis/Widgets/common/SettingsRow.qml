@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property string iconName: ""
+    property alias titleTextFormat: titleLabel.textFormat
     property string title: ""
     property string supportingText: ""
     property bool interactive: false
@@ -82,6 +83,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
+                id: titleLabel
                 text: root.title
                 color: Appearance.colors.colOnSurface
                 font.family: Fonts.ui

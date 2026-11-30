@@ -29,6 +29,19 @@ Singleton {
     property real suspendTimeout: 1800
     property bool suspendRespectInhibitors: true
 
+    // Timed "keep awake" deadline in epoch milliseconds. The profile runs one
+    // external swayidle (scripts/idle-run.py) that reads this value, so a
+    // pause survives a Shell restart and expires without user interaction.
+    property real snoozeUntil: 0
+    property bool snoozeActive: false
+    readonly property bool keepAwake: root.inhibited || root.snoozeActive
+
+    // This profile executes deadlines in idle-run.py (niri-idle.service) so
+    // idle timing also works while the Shell restarts. Keep the upstream
+    // IdleMonitors inert instead of running two competing policies; all state
+    // here still drives the settings UI and the on-screen idle inhibitor.
+    readonly property bool externalExecutor: true
+
     readonly property string policyConfigDir: Paths.configHome
     readonly property string policyConfigPath: policyConfigDir + "/idle-policy.json"
     readonly property bool policyReady: policyStoreReady && !policyLoading
@@ -102,6 +115,41 @@ Singleton {
         root.toggleInhibited();
     }
 
+    function _refreshSnooze() {
+        const active = root.snoozeUntil > Date.now();
+        if (root.snoozeActive !== active)
+            root.snoozeActive = active;
+    }
+
+    function setSnoozeUntil(value) {
+        const requested = Math.max(0, Number(value || 0));
+        if (!Number.isFinite(requested))
+            return;
+        if (Math.abs(root.snoozeUntil - requested) < 1 && root.snoozeActive === (requested > Date.now()))
+            return;
+        root.lastError = "";
+        root.operationStarted("set-snooze");
+        root.snoozeUntil = requested;
+        root._refreshSnooze();
+        root.savePolicy();
+        root.operationSucceeded("set-snooze");
+    }
+
+    function snoozeUntilTomorrow() {
+        const now = new Date();
+        root.setSnoozeUntil(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime());
+    }
+
+    function clearSnooze() {
+        root.setSnoozeUntil(0);
+    }
+
+    // External edits (scripts, another Shell instance) are not watched to keep
+    // writes atomic; reload explicitly when handing the file over.
+    function refreshPolicy() {
+        policyFile.reload();
+    }
+
     function setPolicyEnabled(value) {
         const requested = !!value;
         if (root.policyEnabled === requested)
@@ -158,7 +206,8 @@ Singleton {
             "displayOffRespectInhibitors": true,
             "suspendEnabled": false,
             "suspendTimeout": 1800,
-            "suspendRespectInhibitors": true
+            "suspendRespectInhibitors": true,
+            "snoozeUntil": 0
         };
     }
 
@@ -203,6 +252,8 @@ Singleton {
         root.suspendTimeout = root._policyNumber(values, "suspendTimeout", defaults.suspendTimeout, 0, 86400);
         root.suspendRespectInhibitors = root._policyBool(values, "suspendRespectInhibitors",
                                                          defaults.suspendRespectInhibitors);
+        root.snoozeUntil = root._policyNumber(values, "snoozeUntil", defaults.snoozeUntil, 0, 4102444800000);
+        root.snoozeActive = root.snoozeUntil > Date.now();
         root.policyLoading = false;
     }
 
@@ -222,7 +273,8 @@ Singleton {
             "displayOffRespectInhibitors": root.displayOffRespectInhibitors,
             "suspendEnabled": root.suspendEnabled,
             "suspendTimeout": root.suspendTimeout,
-            "suspendRespectInhibitors": root.suspendRespectInhibitors
+            "suspendRespectInhibitors": root.suspendRespectInhibitors,
+            "snoozeUntil": root.snoozeUntil
         };
     }
 
@@ -233,7 +285,8 @@ Singleton {
     }
 
     function _monitorEnabled(stageEnabled, timeout, respectInhibitors) {
-        return root.policyEnabled && stageEnabled && timeout > 0 && !(respectInhibitors && root.inhibited);
+        return root.policyEnabled && stageEnabled && timeout > 0
+                && !(respectInhibitors && root.inhibited);
     }
 
     function _setDimmed(value) {
@@ -308,13 +361,20 @@ Singleton {
         suspendProcess.exec(["systemctl", "suspend"]);
     }
 
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.snoozeActive && root.snoozeUntil > 0
+        onTriggered: root._refreshSnooze()
+    }
+
     IdleInhibitorSurface {
         id: inhibitorSurface
     }
 
     IdleInhibitor {
         window: inhibitorSurface
-        enabled: root.inhibited
+        enabled: root.keepAwake
     }
 
     IdleMonitor {
@@ -322,6 +382,7 @@ Singleton {
         timeout: Math.max(1, root.dimTimeout)
         respectInhibitors: root.dimRespectInhibitors
         enabled: root._monitorEnabled(root.dimEnabled, root.dimTimeout, root.dimRespectInhibitors)
+                 && !root.keepAwake
 
         onIsIdleChanged: root._setDimmed(isIdle)
     }
@@ -330,7 +391,9 @@ Singleton {
         id: lockMonitor
         timeout: Math.max(1, root.lockTimeout)
         respectInhibitors: root.lockRespectInhibitors
-        enabled: root._monitorEnabled(root.lockEnabled, root.lockTimeout, root.lockRespectInhibitors)
+        enabled: !root.externalExecutor
+                 && root._monitorEnabled(root.lockEnabled, root.lockTimeout, root.lockRespectInhibitors)
+                 && !root.keepAwake
 
         onIsIdleChanged: {
             if (isIdle)
@@ -342,8 +405,9 @@ Singleton {
         id: displayOffMonitor
         timeout: Math.max(1, root.displayOffTimeout)
         respectInhibitors: root.displayOffRespectInhibitors
-        enabled: root._monitorEnabled(root.displayOffEnabled, root.displayOffTimeout,
-                                      root.displayOffRespectInhibitors)
+        enabled: !root.externalExecutor
+                 && root._monitorEnabled(root.displayOffEnabled, root.displayOffTimeout,
+                                         root.displayOffRespectInhibitors) && !root.keepAwake
 
         onIsIdleChanged: root._setDisplaysOff(isIdle)
     }
@@ -352,12 +416,20 @@ Singleton {
         id: suspendMonitor
         timeout: Math.max(1, root.suspendTimeout)
         respectInhibitors: root.suspendRespectInhibitors
-        enabled: root._monitorEnabled(root.suspendEnabled, root.suspendTimeout, root.suspendRespectInhibitors)
+        enabled: !root.externalExecutor
+                 && root._monitorEnabled(root.suspendEnabled, root.suspendTimeout,
+                                         root.suspendRespectInhibitors) && !root.keepAwake
 
         onIsIdleChanged: {
             if (isIdle)
                 root._requestSuspend();
         }
+    }
+
+    Timer {
+        id: policyReloadTimer
+        interval: 120
+        onTriggered: policyFile.reload()
     }
 
     Process {
@@ -378,6 +450,8 @@ Singleton {
         blockLoading: true
         blockWrites: true
         atomicWrites: true
+        watchChanges: true
+        onFileChanged: policyReloadTimer.restart()
 
         onLoaded: {
             let repair = false;
@@ -431,12 +505,15 @@ Singleton {
         }
     }
 
-    onInhibitedChanged: {
-        if (inhibited) {
+    onKeepAwakeChanged: {
+        if (root.keepAwake) {
             root._setDimmed(false);
             root._setDisplaysOff(false);
         }
     }
+
+    onInhibitedChanged: root.savePolicy()
+    onSnoozeUntilChanged: root.savePolicy()
 
     Component.onDestruction: {
         root._setDimmed(false);

@@ -140,6 +140,25 @@
       "aliases": []
     },
     {
+      "id": "general.power-idle",
+      "title": "Lock and sleep",
+      "context": "GeneralPage",
+      "icon": "lock_clock",
+      "source": "PowerIdlePage.qml",
+      "path": [
+        "general",
+        "power-idle"
+      ],
+      "aliases": [
+        "idle",
+        "sleep",
+        "suspend",
+        "lock",
+        "screen off",
+        "caffeine"
+      ]
+    },
+    {
       "id": "general.shortcuts",
       "title": "Keyboard shortcuts",
       "context": "GeneralPage",

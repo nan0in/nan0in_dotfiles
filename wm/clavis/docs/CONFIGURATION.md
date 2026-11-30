@@ -97,10 +97,26 @@ Clavis 原生插件从 build/qml 载入，M3Shapes 与额外 Qt 模块从私有�
 
 ## 锁屏与闲置策略
 
-settings/idle-policy.json 关闭 Clavis 自己的 policy，保留已有
-niri-idle.service 和 niri-sleep-lock.service。只选一套闲置策略，避免重叠锁定。
-Super+L、合盖及两项 swayidle 服务统一使用
-`~/.config/niri-clavis/scripts/lock.py`，优先 Clavis 当前锁屏样式。
+会话只有一套闲置策略：`niri-idle.service` 通过 `80-clavis.conf` 改由
+`~/.config/niri-clavis/scripts/idle-run.py` 执行。该脚本每 2 秒读取
+`settings/idle-policy.json`，按其中的开关和超时生成 swayidle 参数，因此改动设置后
+无需重启 Shell 或 niri（变暗由 Shell 按同一文件调整亮度）。`niri-sleep-lock.service` 仍只负责手动睡眠与唤醒时的锁屏，
+两者注册的事件不重叠。
+
+在设置中心打开 **常规 → 锁屏与睡眠** 可以调整：
+
+- 保持唤醒：约 15/30/60/120/240/480 分钟的定时保持、保持到今天结束（次日 00:00）、
+  保持到手动关闭，或一键恢复自动闲置。保持期间脚本会启动
+  `systemd-inhibit --what=sleep:idle --mode=block`，同时停掉所有闲置计时器；
+  截止时间写入 `snoozeUntil`（epoch 毫秒），Shell 重启后仍然有效。
+- 自动闲置总开关，以及锁屏、睡眠各自的开关和等待时间。
+- 显示器电源：熄屏开关与超时；变暗开关、超时和变暗比例。
+
+等待时间下拉内置 1/2/5/10/15/30/60/120 分钟；当前值不在预设中时会自动追加。
+快捷设置中的 caffeine 按钮等价于“保持到今天结束”，再次点击即恢复自动闲置。
+
+锁屏、熄屏与睡眠最终仍调用 `~/.config/niri-clavis/scripts/lock.py` 和
+`niri msg action power-off-monitors`。`lock.py` 优先使用 Clavis 当前锁屏样式：
 脚本等待 session-lock 的 secure 状态，不把请求已发出当作锁屏完成；
 Clavis 不可用时回退 swaylock，捕获超时时先取消尚未取得锁的请求。
 睡眠前使用 `--sleep` 跳过桌面截图；已有截图请求也会提前结束等待。
@@ -108,7 +124,10 @@ Clavis 不可用时回退 swaylock，捕获超时时先取消尚未取得锁的�
 `Super+Alt+L` 为 `allow-when-locked=true` 的独立 swaylock 恢复键，红屏时仍可要求密码解锁。
 锁屏时关闭托盘等弹出菜单并抑制 tooltip，避免屏幕重建时映射失效的 popup parent。
 两项 niri 服务使用 `80-clavis.conf` drop-in，不修改原服务或旧 niri 脚本。
-Clavis 自身 idle policy 继续关闭；真实密码解锁和睡眠恢复仍需手动验收。
+真实密码解锁和睡眠恢复仍需手动验收。
+
+闲置策略文件的手动编辑不会破坏界面：设置页底部的“重新载入策略文件”会重新读取；
+正常修改请使用设置界面，写入为原子替换，外部一侧最多 2 秒后生效。
 
 ## Git 与更新
 

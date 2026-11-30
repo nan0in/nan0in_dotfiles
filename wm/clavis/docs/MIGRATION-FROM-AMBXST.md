@@ -121,7 +121,7 @@ Google Lens 改为浏览器中手动选图，不迁移旧自动上传流程。
 Clavis 面板、通知替代旧 niri 的 Waybar/Mako；壁纸目前仍选择 Waywallen，亦可切回内置方案。不运行 Ambxst，
 也不混搭两套通知服务。音量/亮度键独立执行 wpctl/brightnessctl，OSD 由 Clavis 观察。
 主题不会自动复制 Ambxst 的全部 JSON、动画或 matugen 输出；可在 Clavis UI 定制。
-锁屏入口统一到 Clavis 当前样式，swaylock 仅作故障兜底；Clavis idle policy 保持关闭，避免两套闲置策略。
+锁屏入口统一到 Clavis 当前样式，swaylock 仅作故障兜底；闲置计时统一由 idle-run.py 读取 Clavis 设置执行，避免两套闲置策略。
 
 ## 参考
 

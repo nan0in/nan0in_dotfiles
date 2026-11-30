@@ -94,8 +94,10 @@ Item {
         LyricsTrackService.initialize();
         SystemIdentityService.initialize();
         WindowAppearanceService.initialize();
-        if (Quickshell.env("QT_QPA_PLATFORM") !== "offscreen")
+        if (Quickshell.env("QT_QPA_PLATFORM") !== "offscreen") {
             PowerProfileService.initialize();
+            UsbDeviceService.initialize();
+        }
     }
 
     DisplayOverlays {}

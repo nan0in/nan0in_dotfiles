@@ -124,7 +124,7 @@ WidgetPanel {
             return BluetoothService.connected ? (BluetoothService.connectedName || qsTr("Connected")) : qsTr(
                                                     "On");
         case "caffeine":
-            return IdleService.inhibited ? qsTr("Keep awake") : qsTr("Normal sleep");
+            return IdleService.keepAwake ? qsTr("Keep awake") : qsTr("Normal sleep");
         case "mic":
             return Volume.sourceMuted ? qsTr("Muted") : qsTr("On");
         case "audio":
@@ -175,7 +175,7 @@ WidgetPanel {
         case "bluetooth":
             return BluetoothService.enabled;
         case "caffeine":
-            return IdleService.inhibited;
+            return IdleService.keepAwake;
         case "mic":
             return !Volume.sourceMuted;
         case "audio":
@@ -219,7 +219,12 @@ WidgetPanel {
             BluetoothService.toggle();
             break;
         case "caffeine":
-            IdleService.toggleInhibited();
+            if (IdleService.keepAwake) {
+                IdleService.setInhibited(false);
+                IdleService.clearSnooze();
+            } else {
+                IdleService.snoozeUntilTomorrow();
+            }
             break;
         case "mic":
             Volume.toggleSourceMute();
@@ -330,6 +335,28 @@ WidgetPanel {
             y: sidebarScroll.contentTopInset
             width: parent.width
             spacing: root.contentSpacing
+
+            SettingsSection {
+                Layout.fillWidth: true
+                title: qsTr("USB devices")
+
+                Repeater {
+                    model: UsbDeviceService.devices
+                    SettingsRow {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        iconName: "usb"
+                        title: modelData
+                        titleTextFormat: Text.PlainText
+                    }
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    visible: UsbDeviceService.devices.length === 0
+                    title: UsbDeviceService.ready ? qsTr("No USB devices connected") : qsTr("Waiting for USB devices")
+                }
+            }
 
             QuickSliders {
                 Layout.topMargin: sidebarScroll.gapFor(0, 1)

@@ -26,6 +26,12 @@ WidgetPanel {
                                                                  qsTr("%1 minutes").arg(minutes.toFixed(1));
     }
 
+    function keepAwakeSupportingText() {
+        if (!IdleService.snoozeActive)
+            return "";
+        return qsTr("Until %1").arg(Qt.formatDateTime(new Date(IdleService.snoozeUntil), "MM-dd HH:mm"));
+    }
+
     function timeoutOptions(currentSeconds) {
         const values = timeoutPresetSeconds.slice();
         const current = Math.max(0, Number(currentSeconds || 0));
@@ -77,11 +83,19 @@ WidgetPanel {
         Layout.fillWidth: true
         iconName: "coffee"
         title: qsTr("Keep awake")
+        supportingText: panelRoot.keepAwakeSupportingText()
         trailing: StyledSwitch {
-        checked: IdleService.inhibited
-        enabled: !IdleService.busy
+        checked: IdleService.keepAwake
+        enabled: IdleService.policyReady
         Accessible.name: qsTr("Keep awake")
-        onToggled: IdleService.setInhibited(checked)
+        onToggled: {
+            if (checked) {
+                IdleService.snoozeUntilTomorrow();
+            } else {
+                IdleService.setInhibited(false);
+                IdleService.clearSnooze();
+            }
+        }
     }
     }
 
