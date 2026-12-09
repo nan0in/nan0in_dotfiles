@@ -382,6 +382,8 @@ portmap() {
   "$script" "${1:-status}"
 }
 
+alias vpn-nan0in='nmcli --wait 65 connection up id profile-autologin-Nan0in'
+
 # QODER_DISPATCHER_PATH v1
 path=("$HOME/.qoder/entry" ${path:#"$HOME/.qoder/entry"})
 export PATH

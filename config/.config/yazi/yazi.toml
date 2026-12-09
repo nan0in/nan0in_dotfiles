@@ -25,6 +25,9 @@ ueberzug_scale  = 1
 ueberzug_offset = [0, 0, 0, 0]
 
 [opener]
+wireshark = [
+    { run = 'wireshark -r %s1', desc = "Wireshark", orphan = true, for = "linux" },
+]
 # --- 1. 编辑器 ---
 edit = [
 	# 优先使用 Neovim，如果没有则回退到 vi
@@ -78,6 +81,8 @@ wpp = [
 
 [open]
 prepend_rules = [
+    { url = "*.pcap", use = "wireshark" },
+    { url = "*.pcapng", use = "wireshark" },
 	# 1. 视频：使用 MIME 类型匹配所有视频，通过 VLC 打开
 	{ mime = "video/*", use = "play_video" },
     

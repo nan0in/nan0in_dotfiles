@@ -10,6 +10,10 @@
 .codex/
 __pycache__/
 *.pyc
+/fm_agent_plugin/
+
+# Fcitx5 writes temporary copies next to its tracked profile
+/fcitx5/.config/fcitx5/profile_??????
 
 # zshrc auto-backups
 home/.zshrc.bak*
