@@ -5,8 +5,7 @@
 原地址 [ech678/NyxNiri](https://github.com/ech678/NyxNiri) 已重定向为 Nyxuri。
 本次只读分析固定提交 `cca8a8b5d0d8aacb896e35c4568b376845a1c130`，不运行其安装器、脚本或服务。
 分析覆盖项目 README、模块/部署清单，Niri 入口、布局、规则、特效、光晕、动画及个人覆盖入口；
-不把 Shell 演示效果误认为合成器窗口动画。参考副本与验证记录保存在
-`/home/nan0in/.local/state/clavis/continue-20261024-205907/`。
+不把 Shell 演示效果误认为合成器窗口动画。
 
 ## 架构与本机差异
 

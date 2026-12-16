@@ -27,7 +27,7 @@ Qt 升级后需重新构建。源码来源、固定提交与许可证在 <code>w
 <li><code>local.kdl</code>、<code>clavis/*.kdl</code>、<code>settings/*</code> 已存在就保留。<code>local.kdl</code> 是推荐个人覆盖入口。</li>
 <li>存在不属于本安装的路径则先停止，不采用 <code>stow --adopt</code> 或强制覆盖。</li>
 <li>安装器不重启桌面。需要刷新界面：<code>systemctl --user restart clavis-shell.service</code>。</li>
-<li>当前原始 <code>~/.config/niri/</code> 完整保留；原截图、scratch 等脚本仍从这里调用；Clavis 锁屏使用独立入口，旧锁屏脚本保留。</li>
+<li>当前原始 <code>~/.config/niri/</code> 完整保留；截图和锁屏使用随包脚本，scratch 使用 Niri 原生工作区动作。</li>
 </ul>
 <p>Ambxst 的旧包名继续有效：<code>./install.sh stow ambxst</code>；实际使用 <code>wm/</code> 作为 Stow 包根。
 不要对整个 <code>wm/</code> 运行 Stow，也不要对整个 Clavis 包盲目 Stow。</p>
@@ -352,9 +352,9 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 当前通过 Waywallen 的视频设置将硬件解码改为 <code>none</code>（软件兼容模式），保留原视频、分辨率、帧率及各屏选择。
 代价是 CPU 开销可能增加；以后驱动或渲染器修复后可在 Waywallen 设置里改回 <code>auto</code>。</p>
 <h2 id="_5">双屏扩展排列</h2>
-<p>两个显示器的输出定义现由可编辑片段管理，不再因位于 personal-base 而只读。
+<p>默认自动检测显示器，布局保存在本机的可编辑片段中。
 <strong>设置 → 常规 → 显示器 → 配置</strong> 可拖动矩形，调整左右／上下位置，再通过预览保留。
-当前外接在左、内置在右的实际布局及刷新率未被改变。迁移、备份与旧机器更新见
+迁移、备份与旧机器更新见
 <a href="CONFIGURATION.md#显示器只读与扩展排列">显示器只读与扩展排列</a>。</p>
 <h2 id="emoji-2026-10-22">音量滚轮、Emoji 与锁屏输入（2026-10-22）</h2>
 <ul>
@@ -487,7 +487,7 @@ GTK4 只在应用启动时读取用户 CSS，切换主题后需重新打开 Naut
 使用私有安装的 <a href="https://github.com/Ferdi265/wl-mirror">wl-mirror</a>，整屏复制并适配目标分辨率；
 不把输出坐标重叠冒充镜像，也不改已有扩展布局。停止、拔屏、锁屏会结束本次投影，不自动开机共享。
 投影包含来源屏幕的全部内容，打开隐私内容前请停止。
-已获准实测 eDP-1 → HDMI-A-1 约 5 秒，真实客户端位于外接屏，停止后布局不变，未保存截图。</p>
+已实测内置屏 → 外接屏 约 5 秒，真实客户端位于外接屏，停止后布局不变，未保存截图。</p>
 <h2 id="_11">默认锁屏与壁纸切回</h2>
 <p>默认锁屏有静态背景兜底：Waywallen 预览 → Clavis 静态背景 → 个人 banner。
 没有静态预览的视频仍保留原动态配置；锁屏使用兜底图而不是黑色视频表面。
@@ -495,16 +495,6 @@ GTK4 只在应用启动时读取用户 CSS，切换主题后需重新打开 Naut
 这不改变 PAM；真实挂起→唤醒→密码登录仍按你要求稍后验收。
 Waywallen 切回会请求 Resume；启动失败可重试，元数据读取失败不会把已安装后端误判为缺失。
 刷新后真实 Shell 的 Quickshell → Waywallen 往返已验证，返回原配置且其他偏好不变，无截图。</p>
-<h2 id="_12">本次验证与备份</h2>
-<p>新增源码与 profile 修改均先备份／比对，不覆盖并发个人更改。备份根目录：
-<code>/home/nan0in/.local/state/clavis/remaining-20261022-185240/</code>。
-原 niri 二进制／清单、GTK 设置、Dock 自动折叠选择等在其 <code>deployment-before/</code>，
-源码原件在 <code>before/</code>，文档原件在 <code>docs-before/</code>。
-本次配置 136 个有效按键无重复；原生输入 6 项、原生配置 24 项测试通过，投影及窗口 alpha 像素验证通过。
-12 个改动 QML 检查通过，<strong>62 条 advisory warnings</strong>：
-<code>/home/nan0in/.local/state/clavis/remaining-20261022-185240/qml-lint-late.log</code>。
-ShellCheck 未安装，该阶段保留为阻断；独立 Shell/Python 语法、功能及现有契约测试通过，不宣称全量零警告。
-<strong>真实挂起／密码验收之前不执行或预约关机。</strong></p>
 <h2 id="qqxwayland">QQ／XWayland 窗口自己的最小化按钮</h2>
 <p>此前只验证原生 Wayland 客户端，漏掉了 QQ：本机 QQ 正在 XWayland 运行，
 xwayland-satellite 0.8.3 未处理 <code>WM_CHANGE_STATE / IconicState</code>，所以窗口自己的最小化请求未到 Niri。
@@ -542,9 +532,7 @@ ID、源路径、文件时间与大小组成缓存标识，切换项目或图片
 <p>验证：隔离真实 QML＋Matugen 中模拟自动轮换蓝色视频→红色视频，配色文件实际变化；
 当前真实壁纸生成的主色与独立 Matugen 计算一致。真实缺预览的视频亦已成功取帧并生成主色。
 Qt 翻译目录编译、已有 i18n_manager_tests 1/1、scoped check 均通过；
-2 个 QML 文件有 <strong>1 条 advisory warning</strong>，日志：
-<code>/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/quality/qml-lint.log</code>。
-仅刷新 Clavis，Niri 和已打开应用未重启；配置和修复前源码备份位于 <code>/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/before/</code>。</p>
+2 个 QML 文件有 <strong>1 条 advisory warning</strong>。</p>
 <h2 id="2026-10-24">窗口动画与默认浮动（2026-10-24）</h2>
 <p>已参考 Nyxuri 的原生动画参数：开／关窗口 150 ms，移动、缩放及概览采用弹簧。
 已按后续澄清恢复原先的新窗口布局规则，撤销全局默认浮动及新增尺寸默认值；当前窗口不被重排。

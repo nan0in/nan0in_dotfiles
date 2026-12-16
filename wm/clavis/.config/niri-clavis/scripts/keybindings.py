@@ -77,8 +77,7 @@ def main():
         for key, action, source in rows:
             print(f'{key:<30} {action} [{source}]')
     else:
-        subprocess.run(['fuzzel', '--config', str(Path.home() / '.config/niri/fuzzel/fuzzel.ini'),
-                        '--dmenu', '--width', '100', '--lines', '22',
+        subprocess.run(['fuzzel', '--dmenu', '--width', '100', '--lines', '22',
                         '--prompt', f'全部快捷键 ({len(rows)}): '],
                        input='\n'.join(f'{key:<30} {action}' for key, action, _ in rows),
                        text=True, check=False)

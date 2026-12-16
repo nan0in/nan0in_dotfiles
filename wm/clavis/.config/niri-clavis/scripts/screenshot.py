@@ -371,7 +371,7 @@ def main():
             # A separate editor keeps the temporary image alive until this editor exits.
             command = ['spectacle', '--new-instance', '--edit-existing', str(image)]
         else:
-            command = ['satty', '--config', str(Path.home() / '.config/niri/satty/config.toml'), '--filename', str(image)]
+            command = ['satty', '--filename', str(image)]
         editor_env = os.environ.copy()
         if args.editor == "spectacle" and command[0] == "spectacle" and editor_env.get("DISPLAY"):
             # Spectacle 6.8 checks KWin even for imported images on its Wayland backend.

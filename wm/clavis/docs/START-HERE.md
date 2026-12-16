@@ -33,7 +33,7 @@ Qt 升级后需重新构建。源码来源、固定提交与许可证在 `wm/cla
 - `local.kdl`、`clavis/*.kdl`、`settings/*` 已存在就保留。`local.kdl` 是推荐个人覆盖入口。
 - 存在不属于本安装的路径则先停止，不采用 `stow --adopt` 或强制覆盖。
 - 安装器不重启桌面。需要刷新界面：`systemctl --user restart clavis-shell.service`。
-- 当前原始 `~/.config/niri/` 完整保留；原截图、scratch 等脚本仍从这里调用；Clavis 锁屏使用独立入口，旧锁屏脚本保留。
+- 当前原始 `~/.config/niri/` 完整保留；截图和锁屏使用随包脚本，scratch 使用 Niri 原生工作区动作。
 
 Ambxst 的旧包名继续有效：`./install.sh stow ambxst`；实际使用 `wm/` 作为 Stow 包根。
 不要对整个 `wm/` 运行 Stow，也不要对整个 Clavis 包盲目 Stow。
@@ -282,9 +282,9 @@ GTK4/libadwaita、自绘应用及沙箱应用各有主题机制，不强制注�
 
 ## 双屏扩展排列
 
-两个显示器的输出定义现由可编辑片段管理，不再因位于 personal-base 而只读。
+默认自动检测显示器，布局保存在本机的可编辑片段中。
 **设置 → 常规 → 显示器 → 配置** 可拖动矩形，调整左右／上下位置，再通过预览保留。
-当前外接在左、内置在右的实际布局及刷新率未被改变。迁移、备份与旧机器更新见
+迁移、备份与旧机器更新见
 [显示器只读与扩展排列](CONFIGURATION.md#显示器只读与扩展排列)。
 
 
@@ -406,7 +406,7 @@ GTK4 只在应用启动时读取用户 CSS，切换主题后需重新打开 Naut
 使用私有安装的 [wl-mirror](https://github.com/Ferdi265/wl-mirror)，整屏复制并适配目标分辨率；
 不把输出坐标重叠冒充镜像，也不改已有扩展布局。停止、拔屏、锁屏会结束本次投影，不自动开机共享。
 投影包含来源屏幕的全部内容，打开隐私内容前请停止。
-已获准实测 eDP-1 → HDMI-A-1 约 5 秒，真实客户端位于外接屏，停止后布局不变，未保存截图。
+已实测内置屏 → 外接屏 约 5 秒，真实客户端位于外接屏，停止后布局不变，未保存截图。
 
 ## 默认锁屏与壁纸切回
 
@@ -416,18 +416,6 @@ GTK4 只在应用启动时读取用户 CSS，切换主题后需重新打开 Naut
 这不改变 PAM；真实挂起→唤醒→密码登录仍按你要求稍后验收。
 Waywallen 切回会请求 Resume；启动失败可重试，元数据读取失败不会把已安装后端误判为缺失。
 刷新后真实 Shell 的 Quickshell → Waywallen 往返已验证，返回原配置且其他偏好不变，无截图。
-
-## 本次验证与备份
-
-新增源码与 profile 修改均先备份／比对，不覆盖并发个人更改。备份根目录：
-`/home/nan0in/.local/state/clavis/remaining-20261022-185240/`。
-原 niri 二进制／清单、GTK 设置、Dock 自动折叠选择等在其 `deployment-before/`，
-源码原件在 `before/`，文档原件在 `docs-before/`。
-本次配置 136 个有效按键无重复；原生输入 6 项、原生配置 24 项测试通过，投影及窗口 alpha 像素验证通过。
-12 个改动 QML 检查通过，**62 条 advisory warnings**：
-`/home/nan0in/.local/state/clavis/remaining-20261022-185240/qml-lint-late.log`。
-ShellCheck 未安装，该阶段保留为阻断；独立 Shell/Python 语法、功能及现有契约测试通过，不宣称全量零警告。
-**真实挂起／密码验收之前不执行或预约关机。**
 
 ## QQ／XWayland 窗口自己的最小化按钮
 
@@ -475,9 +463,7 @@ ID、源路径、文件时间与大小组成缓存标识，切换项目或图片
 验证：隔离真实 QML＋Matugen 中模拟自动轮换蓝色视频→红色视频，配色文件实际变化；
 当前真实壁纸生成的主色与独立 Matugen 计算一致。真实缺预览的视频亦已成功取帧并生成主色。
 Qt 翻译目录编译、已有 i18n_manager_tests 1/1、scoped check 均通过；
-2 个 QML 文件有 **1 条 advisory warning**，日志：
-`/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/quality/qml-lint.log`。
-仅刷新 Clavis，Niri 和已打开应用未重启；配置和修复前源码备份位于 `/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/before/`。
+2 个 QML 文件有 **1 条 advisory warning**。
 
 
 ## 窗口动画与默认浮动（2026-10-24）

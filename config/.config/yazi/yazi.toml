@@ -25,6 +25,9 @@ ueberzug_scale  = 1
 ueberzug_offset = [0, 0, 0, 0]
 
 [opener]
+image = [
+	{ run = '"$HOME/.local/bin/yazi-image-open" -- %s', block = true, desc = "Image (SSH: full-screen)", for = "unix" },
+]
 wireshark = [
     { run = 'wireshark -r %s1', desc = "Wireshark", orphan = true, for = "linux" },
 ]
@@ -80,7 +83,9 @@ wpp = [
 
 
 [open]
+# 只追加优先规则，其他类型沿用 Yazi 内置规则和系统默认打开方式。
 prepend_rules = [
+    { mime = "image/*", use = ["image", "open", "reveal"] },
     { url = "*.pcap", use = "wireshark" },
     { url = "*.pcapng", use = "wireshark" },
 	# 1. 视频：使用 MIME 类型匹配所有视频，通过 VLC 打开
@@ -99,21 +104,6 @@ prepend_rules = [
   { mime = "application/vnd.ms-powerpoint", use = ["wpp", "open"] },
   { mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation", use = ["wpp", "open"] },
 
-]
-
-# 默认规则 (保留原样作为后备)
-rules = [
-	{ mime = "inode/directory", use = ["edit", "open", "reveal"] },
-	{ mime = "text/*", use = ["edit", "reveal"] },
-	{ mime = "image/*", use = ["open", "reveal"] },
-	{ mime = "{audio,video}/*", use = ["play", "reveal"] },
-	{ mime = "application/{,g}zip", use = ["extract", "reveal"] },
-	{ mime = "application/{tar,bzip*,7z*,xz,rar}", use = ["extract", "reveal"] },
-	{ mime = "application/{json,ndjson}", use = ["edit", "reveal"] },
-	{ mime = "*/javascript", use = ["edit", "reveal"] },
-	{ mime = "inode/empty", use = ["edit", "reveal"] },
-	{ mime = "", use = ["edit", "reveal"] },
-	# catch-all: yazi provides built-in fallback, no explicit rule needed
 ]
 
 [plugin]

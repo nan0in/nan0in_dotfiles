@@ -5,7 +5,7 @@ include optional=true "desktop-motion.kdl"
 include "personal-base.kdl"
 include "shell-binds.kdl"
 include "compat-rules.kdl"
-spawn-at-startup "sh" "-c" "exec ~/.config/niri-clavis/startup.sh"
+spawn-at-startup "sh" "-c" "exec \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/startup.sh\""
 // Explicit opt-in fragments written by Clavis settings, isolated from old niri.
 include optional=true "clavis/effects.kdl"
 include optional=true "clavis/cursor.kdl"
@@ -26,6 +26,3 @@ include optional=true "clavis/window-appearance.kdl"
 
 // Your final overrides belong here, not in the upstream source.
 include "local.kdl"
-
-// Discrete-only MUX mode; independent of AC/battery power.
-include optional=true "gpu-session.kdl"

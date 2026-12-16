@@ -31,6 +31,7 @@ config/.config/hypr/*.bak
 *.secrets
 .zshrc.secrets
 home/.zshrc.secrets
+home/.zshrc.local
 
 # IDA theme backup
 home/.local/share/ida-theme/*.css.backup*

@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Open desktop images normally; stream SSH images into the local terminal."""
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="+")
+    args = parser.parse_args(argv)
+    files = [str(Path(name).expanduser().absolute()) for name in args.files]
+    for name in files:
+        if not Path(name).is_file():
+            parser.error(f"不是可读图片文件：{name}")
+
+    remote = bool(os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY"))
+
+    try:
+        if remote:
+            return subprocess.call([
+                "kitten", "icat", "--stdin=no", "--transfer-mode=stream",
+                "--fit=both", "--hold", "--", *files,
+            ])
+        if sys.platform == "darwin":
+            return subprocess.call(["open", "-a", "Preview", "--", *files])
+        for name in files:
+            status = subprocess.call(["xdg-open", name])
+            if status:
+                return status
+        return 0
+    except OSError as exc:
+        print(f"无法打开图片：{exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

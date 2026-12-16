@@ -30,9 +30,10 @@ fi
 echo "------------------------------------------------------------------------------"
 echo "\n"
 
-# 自己记得改
-export XDG_CONFIG_HOME=/home/nan0in/.config
-export TERM=xterm-256color
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export PATH="$HOME/.local/bin:$PATH"
+# 保留终端/SSH/tmux 提供的标识，否则 Yazi 无法识别 Kitty 图片协议。
+export TERM=${TERM:-xterm-256color}
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
 source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -86,8 +87,6 @@ elif (( $+commands[exa] )); then
 else
   alias ls='ls --color=auto'
 fi
-alias burp='/home/nan0in/tools/BurpSuite/burpsuite_jar/linux/CN_Burp.sh'
-# alias checksec="/usr/bin/checksec"
 
 # yazi 退出后同步 shell 当前目录
 if (( $+commands[yazi] )); then
@@ -101,40 +100,18 @@ if (( $+commands[yazi] )); then
 
   alias y='yazi'
 fi
-compdef _kitty kitten
-# ======================
-# UV Python 环境配置
-# ======================
+(( $+functions[compdef] && $+commands[kitten] )) && compdef _kitty kitten
 
-# 确保本地 bin 目录在 PATH 中 (uv tools)
-export PATH="$HOME/.local/bin:$PATH"
-# UV_PYTHON 不再固定到 ~/.local/bin/python，避免替代系统 python
-
-# AwdPwnPatcher PYTHONPATH
-export PYTHONPATH=/home/nan0in/pwn/tools/AwdPwnPatcher:$PYTHONPATH
-export PYTHONPATH=/home/nan0in/pwn/tools/Some-of-House:$PYTHONPATH
-
-# UV 配置
-export UV_CACHE_DIR="$HOME/.cache/uv"
-export UV_CONFIG_HOME="$HOME/.config/uv"
 # 常用 UV 别名
 alias uvenv='uv venv'
 alias uvsync='uv sync'
 alias uvadd='uv add'
-
-# 自动激活 base venv (不覆盖已激活的环境)
-if [[ -z "$VIRTUAL_ENV" && -f "$HOME/.venvs/base/bin/activate" ]]; then
-  source "$HOME/.venvs/base/bin/activate"
-fi
-alias powerprofilesctl='/usr/bin/python /usr/bin/powerprofilesctl'
-
 
 # 输入法 
 export XMODIFIERS="@im=fcitx"
 export INPUT_METHOD=fcitx
 export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
 export RANGER_LOAD_DEFAULT_RC=false
 
 # ~/.local/bin is already added to PATH above. Do not source a user-local
@@ -167,66 +144,6 @@ rm() {
   command rm "$@"
 }
 
-# pwncollege file transfer
-pwncp() {
-    if [ $# -lt 1 ]; then
-        echo "用法:"
-        echo "  上传文件: pwncp <本地文件> [远程路径]"
-        echo "  下载文件: pwncp -r <远程文件> [本地路径]"
-        return 1
-    fi
-
-    remote_host="hacker@dojo.pwn.college"
-    key_path="$HOME/.ssh/key"  
-    remote_base="/home/hacker"
-
-    # 把用户输入的远端路径变成绝对路径：
-    # - 以 / 开头：认为已经是绝对路径，原样返回
-    # - 以 ~ 开头：认为是家目录语义，原样返回（scp 让远端 shell 展开）
-    # - 其他：认为是相对 /home/hacker 的路径，自动拼上 remote_base
-    _remote_obs(){
-      local p="$1" 
-      if [[ "$p" == /* || "$p" == ~* ]]; then
-        echo "$p"
-      else
-        p="${p#./}" # 去掉开头的 ./ 
-        printf "%s/%s" "$remote_base" "$p"
-      fi
-    }
-
-    if [ "$1" = "-r" ]; then  # ⚠️ 用单等号，zsh 与 bash 兼容
-        # 从远程 -> 本地
-        if [ $# -lt 2 ]; then
-            echo "错误: 缺少远程文件路径"
-            return 1
-        fi
-        remote_path="$(_remote_obs "$2")" 
-        local_path="${3:-.}"  # 默认下载到当前目录
-        echo "从 pwn.college 下载 $remote_path 到 $local_path ..."
-        scp -i "$key_path" "$remote_host:$remote_path" "$local_path"
-        if [ $? -eq 0 ]; then
-            echo "✓ 下载成功!"
-        else
-            echo "✗ 下载失败!"
-        fi
-    else
-        # 本地 -> 远程
-        file="$1"
-        remote_path="$(_remote_obs "$2")"  
-        if [ ! -f "$file" ]; then
-            echo "错误: 文件 '$file' 不存在"
-            return 1
-        fi
-        echo "上传 $file 到 pwn.college..."
-        scp -i "$key_path" "$file" "$remote_host:$remote_path"
-        if [ $? -eq 0 ]; then
-            echo "✓ 上传成功!"
-        else
-            echo "✗ 上传失败!"
-        fi
-    fi
-}
-
 gdiff() {
     if [ $# -eq 0 ]; then
         git difftool --tool=nvimdiff
@@ -251,25 +168,12 @@ snap-copy() {
     fi
 }
 
-# 定义代理地址变量
-httpproxy=http://127.0.0.1:20171
-socksproxy=socks5://127.0.0.1:20170
-
-# 设置使用代理
-alias setproxy="export http_proxy=$httpproxy; export https_proxy=$httpproxy; export all_proxy=$socksproxy; echo 'Set proxy successfully'"
-
-# 设置取消使用代理
-alias unsetproxy="unset http_proxy; unset https_proxy; unset all_proxy; echo 'Unset proxy successfully'"
-
-# 南大pa
-export NEMU_HOME=/home/nan0in/projects/NJUPA_nan0in/nemu
-export AM_HOME=/home/nan0in/projects/NJUPA_nan0in/abstract-machine
-
-export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-nvm use --silent default >/dev/null
-
+export NVM_DIR="${NVM_DIR:-$XDG_CONFIG_HOME/nvm}"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  source "$NVM_DIR/nvm.sh"
+  [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+  nvm use --silent default >/dev/null
+fi
 
 # ---- TTY 优化：英文 locale + 大字体 ----
 if tty | grep -q '/dev/tty[0-9]'; then
@@ -278,21 +182,8 @@ if tty | grep -q '/dev/tty[0-9]'; then
     [ -f /usr/share/kbd/consolefonts/sun12x22.psfu.gz ] && setfont sun12x22 >/dev/null
 fi
 
-# >>> mamba initialize >>> (DISABLED - migrated to uv)
-# To re-enable mamba temporarily, uncomment below:
-# export MAMBA_EXE='/home/nan0in/miniforge3/bin/mamba';
-# export MAMBA_ROOT_PREFIX='/home/nan0in/miniforge3';
-# __mamba_setup="$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
-# if [ $? -eq 0 ]; then
-#     eval "$__mamba_setup"
-# else
-#     alias mamba="$MAMBA_EXE"  # Fallback on help from mamba activate
-# fi
-# unset __mamba_setup
-# <<< mamba initialize <<<
-
 # man使用nvim阅读
-export MANPAGER="nvim +Man!"
+(( $+commands[nvim] )) && export MANPAGER="nvim +Man!"
 
 # tmux添加为默认启动项，并保存上次会话回溯
 # if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ]; then
@@ -301,90 +192,38 @@ export MANPAGER="nvim +Man!"
 # fi
 
 # 为kd设置tmux适配浮动窗口 pop  
-if [[ -n $TMUX ]]; then
+if [[ -n $TMUX ]] && (( $+commands[kd] )); then
     __kdwithtmuxpopup() {
         tmux display-popup "kd $@"
     }
     alias kd=__kdwithtmuxpopup
 fi
 
-# 添加cargo到path->rustlings环境
-export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$PATH:$HOME/.npm-global/bin"
-export LIBC_DATABASE_PATH="$HOME/.libc-database"
+# 可选工具只在安装后加入 PATH。
+[[ -d "$HOME/.cargo/bin" ]] && export PATH="$HOME/.cargo/bin:$PATH"
+[[ -d "$HOME/.npm-global/bin" ]] && export PATH="$PATH:$HOME/.npm-global/bin"
+[[ -s "$HOME/.gvm/scripts/gvm" ]] && source "$HOME/.gvm/scripts/gvm"
+(( $+commands[go] )) && export PATH="$PATH:$(go env GOPATH)/bin"
 
-# go path
-[[ -s "/home/nan0in/.gvm/scripts/gvm" ]] && source "/home/nan0in/.gvm/scripts/gvm"
-(( $+commands[go] )) && export PATH=$PATH:$(go env GOPATH)/bin
+export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
+[[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
+[[ -d "$BUN_INSTALL/bin" ]] && export PATH="$BUN_INSTALL/bin:$PATH"
+export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
+[[ -d "$PNPM_HOME/bin" ]] && export PATH="$PNPM_HOME/bin:$PATH"
+[[ -d "$HOME/bin" ]] && export PATH="$HOME/bin:$PATH"
 
 # zoxide 
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 unset YAZI_ZOXIDE_OPTS
 export _ZO_EXCLUDE_DIRS="/mnt:/tmp"
-export RVDIFF_HOME=/home/nan0in/projects/riscv-lab/difftest
 
-# source secrets (API keys etc.) — not tracked by git
-[[ -f "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"
-export PATH="$HOME/.local/bin:$PATH"
+# debuginfod：libdebuginfod 在 gdb 启动时就读环境变量，必须在启动 pwndbg/gdb 之前设好。
+# 查不到的库（Ubuntu glibc 在 arch 服务器上永远 404）失败不进缓存，每次启动都会重查。
+export DEBUGINFOD_TIMEOUT=1
+export DEBUGINFOD_RETRY_LIMIT=0
 
-# oslab: fix permissions after Docker build (Docker runs as root, host as nan0in27)
-fixoslab() {
-    local dir="${1:-/home/nan0in/projects/oslab}"
-    docker exec 798c1a238ef9 chown -R 1000:1000 /root/oslab/ 2>/dev/null
-    echo "oslab permissions synced"
-}
-
-
-# bun completions
-[ -s "/home/nan0in/.bun/_bun" ] && source "/home/nan0in/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# kimi-code
-export PATH="/home/nan0in/.kimi-code/bin:$PATH"
-export PATH="$HOME/bin:$PATH"
-export SUDO_ASKPASS=/usr/bin/ksshaskpass
-export SUDO_ASKPASS=/usr/bin/ksshaskpass
-
-# opencode
-export PATH=/home/nan0in/.opencode/bin:$PATH
-
-# pnpm user-global binaries
-export PNPM_HOME="$HOME/.local/share/pnpm"
-export PATH="$PNPM_HOME/bin:$PATH"
-
-# Shared Python environment for IDA and HCLI.
-export IDAPYTHON_VENV_EXECUTABLE="/home/nan0in/.venvs/base/bin/python3"
-
-# stepcode
-case ":$PATH:" in
-  *":/home/nan0in/.stepcode/bin:"*) ;;
-  *) export PATH="/home/nan0in/.stepcode/bin:$PATH" ;;
-esac
-case ":$PATH:" in
-  *":/home/nan0in/.stepcode/agent/bin:"*) ;;
-  *) export PATH="/home/nan0in/.stepcode/agent/bin:$PATH" ;;
-esac
-# stepcode end
-
-# ICT native HarmonyOS toolchain (user-requested setup)
-[ -r /mnt/d/ICT-dev-env/env.sh ] && source /mnt/d/ICT-dev-env/env.sh
-
-# ---- portmap: 把远端服务的端口映射到 localhost ----
-# 上游地址与端口写在 ~/.local/share/portmap/portmap.sh（本机脚本，不入库）；
-# 需要覆盖上游时在 ~/.zshrc.secrets 里 export RIP=<host>。
-# 用法: portmap [status|start|stop|restart]   (默认 status)
-portmap() {
-  local script="$HOME/.local/share/portmap/portmap.sh"
-  [[ -x "$script" ]] || { echo "portmap: 未找到 $script" >&2; return 1; }
-  "$script" "${1:-status}"
-}
-
-alias vpn-nan0in='nmcli --wait 65 connection up id profile-autologin-Nan0in'
-
-# QODER_DISPATCHER_PATH v1
-path=("$HOME/.qoder/entry" ${path:#"$HOME/.qoder/entry"})
-export PATH
-# END QODER_DISPATCHER_PATH v1
+# 本机配置和密钥留在仓库外。
+[[ -r "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"
+if [[ -r "$HOME/.zshrc.local" ]]; then
+  source "$HOME/.zshrc.local"
+fi

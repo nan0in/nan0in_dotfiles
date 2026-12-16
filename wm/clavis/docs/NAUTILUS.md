@@ -43,14 +43,7 @@ nautilus -q          # 退出后台服务，已打开的文件窗口会关闭
 nautilus ~           # 再打开
 ```
 
-启用模板前应备份原有 `gtk.css`。本次修改前原件保存在：
-`/home/nan0in/.local/state/clavis/gtk-theme-backup-20261023-151132/gtk.css`。
-需要完全恢复旧文件时：
-
-```sh
-cp ~/.local/state/clavis/gtk-theme-backup-20261023-151132/gtk.css ~/.config/gtk-4.0/gtk.css
-nautilus -q
-```
+启用模板前请备份 `~/.config/gtk-4.0/gtk.css`。如需回退，恢复自己的备份后执行 `nautilus -q`。
 
 Nautilus 51 的图标／列表选择框使用它自己的中性灰色，不跟强调色；强调色会出现在
 开关、单选按钮、进度等控件上。这是 Nautilus 自身样式，不是 Matugen 模板缺失。
@@ -118,9 +111,3 @@ dconf dump /org/gnome/nautilus/ > "$HOME/nautilus-preferences.backup.ini"
 # 仅在需要恢复该备份时运行：
 dconf load /org/gnome/nautilus/ < "$HOME/nautilus-preferences.backup.ini"
 ```
-
-本次目录关联及路由脚本修改前的原件保存在：
-`/home/nan0in/.local/state/clavis/nautilus-20261022-233534/`。
-其中 `mimeapps.list.before`、`niri-mimeapps.list.before` 是原始个人配置，
-`desktop_tools.py.before` 是旧的 Thunar 优先实现。不要为了更换默认程序整份覆盖这些备份，
-日常只使用上面的默认应用设置即可。

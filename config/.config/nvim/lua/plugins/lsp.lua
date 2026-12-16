@@ -1,19 +1,11 @@
-local pyright_python = vim.fn.expand("~/.venvs/base/bin/python")
-
 return {
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
         pyright = {
-          cmd = {
-            require("config.node").command(),
-            vim.fn.expand("~/.local/share/nvim/mason/packages/pyright/node_modules/pyright/langserver.index.js"),
-            "--stdio",
-          },
           settings = {
             python = {
-              pythonPath = pyright_python,
               analysis = {
                 autoSearchPaths = true,
                 useLibraryCodeForTypes = true,

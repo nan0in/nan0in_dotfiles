@@ -51,8 +51,7 @@ Qt/Arch 更新后应重新构建依赖和 Shell，避免 ABI 不匹配。
 ## 定制入口
 
 - `.local/src/clavis/`：直接改上游 QML/C++；原生代码修改后重新 build。
-- `~/.config/niri-clavis/personal-base.kdl`：本机既有 niri 配置快照，去掉旧自启行，保留基础设置。
-  显示器、缩放、输入法、窗口规则保留；快捷键已归入下方 UI 片段。
+- `~/.config/niri-clavis/personal-base.kdl`：输入法、窗口规则和工作区等基础设置。显示器默认自动检测。
 - `~/.config/niri-clavis/shell-binds.kdl`：旧 include 兼容空入口，不再重复定义按键。
 - `~/.config/niri-clavis/clavis/binds.kdl`：窗口／工作区／Shell 快捷键的单一入口，可在设置中编辑、删除。
 - `~/.config/niri-clavis/local.kdl`：最后加载的个人覆盖，安装器不重写。
@@ -60,9 +59,9 @@ Qt/Arch 更新后应重新构建依赖和 Shell，避免 ABI 不匹配。
 - `~/.config/niri-clavis/settings/`：Clavis 设置存储，独立于其他 Shell 的配置。
   运行后新生成的个人数据默认不进入 Git；初始 idle 策略单独跟踪。
 
-快照不自动跟随旧 niri 的后续修改；有意合并需要的差异即可。旧 niri 脚本仍通过原路径
-调用，所以当前 profile 依赖本机原 `~/.config/niri/scripts/`，不是可脱离旧配置的跨机器
-完整 niri 发行版。这样避免复制或覆盖你已维护的个人脚本。
+快捷键使用随包部署的脚本和 Niri 内置动作，不需要旧 `~/.config/niri/scripts/`。
+闲置和睡眠锁屏服务使用 `80-clavis.conf` 覆盖启动命令；没有对应用户单元时安装基础单元。
+已安装的 `clavis/binds.kdl`、`clavis/outputs.kdl` 和 `local.kdl` 不会被重新安装覆盖。
 
 ## 使用和定制文档
 
@@ -98,6 +97,4 @@ journalctl --user -u clavis-shell.service -b -n 100
 ./scripts/setup-clavis.sh uninstall
 ```
 
-卸载只移除仍指向本仓库的六个链接，不删除源码、依赖、设置或旧个人配置。
-本次已经移除旧的 nan0in-clavis 包装命令，其脚本备份仅存放在
-`~/.local/state/clavis/retired-session-wrapper-20261021/`，不在 PATH 中。
+卸载只移除仍指向本仓库的链接，不删除源码、依赖、设置或旧个人配置。

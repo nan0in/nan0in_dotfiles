@@ -1,6 +1,5 @@
 # 文件操作快捷键；其余 Yazi 默认快捷键保持不变，退出使用 q。
 # 原生拖放需要 kitty >= 0.47.1；拖入当前目录时选择 Copy / Move 区域。
-# 本机 tmux 内拖放测试失败；需要拖放时在独立 kitty 窗口直接运行 yazi。
 
 [[mgr.prepend_keymap]]
 on = "<C-x>"

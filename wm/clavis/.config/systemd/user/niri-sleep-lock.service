@@ -1,0 +1,11 @@
+[Unit]
+Description=Clavis sleep and resume lock for niri
+Requisite=niri.service
+PartOf=niri.service
+After=niri.service
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+# ExecStart is shared with existing units via niri-sleep-lock.service.d/80-clavis.conf.
+Restart=on-failure
+RestartSec=2

@@ -33,4 +33,3 @@ python3 scripts/setup-niri-edge.py disable
 新二进制已私有安装，**下次正常 Niri 登录生效**，当前 compositor 未重启。
 原生输入契约 6 项、配置 24 项通过；独立真实窗口像素验证了 dim 保留 alpha。
 关闭私有版前安装器会移除自己生成的 dim 规则，再选择发行版；手改规则保持保护。
-旧二进制与清单在 `~/.local/state/clavis/remaining-20261022-185240/deployment-before/niri/`。

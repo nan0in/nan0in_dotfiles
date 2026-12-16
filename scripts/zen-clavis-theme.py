@@ -50,7 +50,7 @@ def paired_colors(colors, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", type=Path, default=Path.home() / ".zen/clavis.default")
+    parser.add_argument("--profile", type=Path, required=True, help="Zen profile directory")
     args = parser.parse_args()
     home = Path.home()
     config = Path(os.environ.get("CLAVIS_CONFIG_HOME", home / ".config/clavis"))

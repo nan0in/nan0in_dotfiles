@@ -16,7 +16,7 @@
 | wm/clavis/UPSTREAM | 上游 URL、固定 commit | 升级合并时更新 |
 | wm/clavis/.local/src/clavis/ | 完整上游源码 | UI 改 QML，原生 backend 改 C++ 后 build |
 | wm/clavis/.config/niri-clavis/config.kdl | 加载入口 | 保持层次与顺序 |
-| personal-base.kdl（同目录） | 既有 niri 快照 | 屏幕/输入等基础差异，谨慎调整 |
+| personal-base.kdl（同目录） | 通用输入与工作区规则 | 显示器布局另存于 clavis/outputs.kdl |
 | shell-binds.kdl | 兼容旧 include 的空入口 | 不再定义快捷键 |
 | clavis/binds.kdl | 已合并的窗口、工作区与 Shell 绑定 | 在 Clavis 快捷键页编辑、删除，或直接编辑运行文件 |
 | compat-rules.kdl | 迁移的个人窗口规则 | 只匹配需要的应用 |
@@ -33,8 +33,7 @@
 Clavis 的写入保护拒绝软链接路径，因此不再把整个 profile 链接进仓库。
 安装记录在 `~/.local/state/clavis/profile-install.json`；只自动更新哈希仍与上次安装一致的文件。
 `local.kdl`、`clavis/*.kdl` 和 `settings/*` 永不被后续安装覆盖；卸载也保留运行目录。
-原 ~/.config/niri/config.kdl、scripts/、satty/、fuzzel/ 仍保留；它们不是此次新复制的配置。
-因此这是一套**本机迁移**，带用户名、双屏参数和对旧个人脚本/服务的依赖，尚非跨机便携发行版。
+原 `~/.config/niri/` 不会被改写；截图、锁屏使用随包脚本，Satty 和 Fuzzel 使用各自默认配置。
 
 ## 实际加载顺序
 
@@ -80,7 +79,7 @@ niri 登录使用这份配置后，相关 KDL 文件修改会被自动监视并�
 - 已按用户确认恢复 Super+L 锁屏、Super+J 列显示切换。
 - 方向键为主要方向操作，Ctrl 跨屏，Shift 移窗，Ctrl+Shift 窗口跨屏。
 - Super+Shift+F 是全工作区浮动，Alt+F 才是平铺/浮动层焦点切换。
-- HDMI-A-1 保留 1…10 命名工作区及 scratch；eDP-1 使用独立的 eDP-1:1…10 常驻工作区，空闲时也不会消失。双屏位置/分辨率和猫标光标保持不变。
+- 默认保留 1…10 和 scratch 命名工作区，不指定显示器、刷新率或显卡。需要固定布局时在 Clavis 显示设置里保存。
 - Super+1…9/0 按当前屏幕第 1…10 个工作区切换；Super+Shift+数字移窗并跟随，Super+Alt+数字移窗但不跟随；Super+Ctrl+方向键仍只切换屏幕焦点。
 - 默认全局没有模拟 Hyprland layout dispatcher；M/J/P 各自具体含义见迁移对照。
 
@@ -123,7 +122,7 @@ Clavis 不可用时回退 swaylock，捕获超时时先取消尚未取得锁的�
 锁屏成功后由独立监测进程跟踪原始 Shell 实例，崩溃时启动 swaylock 接管，而不是把重启后的“未锁屏”状态当成解锁。
 `Super+Alt+L` 为 `allow-when-locked=true` 的独立 swaylock 恢复键，红屏时仍可要求密码解锁。
 锁屏时关闭托盘等弹出菜单并抑制 tooltip，避免屏幕重建时映射失效的 popup parent。
-两项 niri 服务使用 `80-clavis.conf` drop-in，不修改原服务或旧 niri 脚本。
+两项服务使用 `80-clavis.conf` drop-in。若用户目录下没有相应的基础单元，安装器会补上；已有单元文件不被替换。
 真实密码解锁和睡眠恢复仍需手动验收。
 
 闲置策略文件的手动编辑不会破坏界面：设置页底部的“重新载入策略文件”会重新读取；
@@ -142,7 +141,7 @@ Clavis 不可用时回退 swaylock，捕获超时时先取消尚未取得锁的�
 Super+F1 是实时只读列表。仓库中的静态清单可重新生成：
 
 ```sh
-python3 ~/.config/niri-clavis/scripts/keybindings.py --markdown > wm/clavis/docs/KEYBINDINGS.md
+python3 wm/clavis/.config/niri-clavis/scripts/keybindings.py --markdown > wm/clavis/docs/KEYBINDINGS.md
 ```
 
 解析使用随 Clavis 源码提供的 KDL parser，支持 include、后加载覆盖和 Mod/Super 别名。
@@ -270,7 +269,6 @@ Waywallen 下过渡类型限定 None / Fade / Disc / Random，圆盘或渐隐沿
 当前视频解码已通过 Waywallen 原生 API 改为 `none`；Vulkan → 软件 → Vulkan → 软件对比实测，
 绿色最右四列分别出现／消失／出现／消失。VA-API 在本机这一运行环境退回软件，未将它报告成硬解成功。
 视频、布局、帧率、每屏选择和其余配置的 TOML 语义均验证未变；软件解码可能增加 CPU 消耗。
-原配置备份：`~/.local/state/clavis/completion-20261022-002048/waywallen-config-before-decoder-ab.toml`。
 恢复解码选项请在 Waywallen 视频设置中选择 `auto`，不要在运行时用旧配置整文件覆盖后续个人改动。
 
 

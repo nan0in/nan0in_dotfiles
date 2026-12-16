@@ -49,6 +49,14 @@ def main():
         legacy = root / src.relative_to(root / 'wm')
         return dst.is_symlink() and dst.resolve() in (src.resolve(), legacy.resolve())
 
+    # The drop-ins above need a base unit even on a clean account.
+    # Leave existing user units (including masks) in place.
+    for name in ('niri-idle.service', 'niri-sleep-lock.service'):
+        src = package / '.config/systemd/user' / name
+        dst = config / 'systemd/user' / name
+        if not os.path.lexists(dst) or owned(src, dst):
+            pairs.append((src, dst))
+
     legacy_profile = profile.is_symlink() and profile.resolve() in (seed, root / 'clavis/.config/niri-clavis')
     conflicts = [str(dst) for src, dst in pairs if os.path.lexists(dst) and not owned(src, dst)]
     if os.path.lexists(profile) and not legacy_profile and (profile.is_symlink() or not profile.is_dir() or not manifest.exists()):

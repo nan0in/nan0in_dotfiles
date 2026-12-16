@@ -381,28 +381,15 @@
 #    appname = "some_volume_notifiers"
 #    set_stack_tag = "volume"
 #
-[Hyprland base icon]
-    #appname = dunstify
-    appname = "dunstify"
-    icon    = "~/Pictures/Icon_svg/黑洞，宇 宙.svg"
-
-[spotify-icon]
-appname = "Spotify"
-icon = "~/.cache/temp.png"
-
-
 ## custom themes catppuccin (https://github.com/catppuccin/dunst)
 
 [global]
 frame_color = "#89B4FA"
 separator_color= frame
-# default_icon = /home/awarewen/Pictures/Icon_svg/icons_017.svg
-default_icon = /home/awarewen/Pictures/mypictures/emojis/gura_009.png
 
 [urgency_low]
 background = "#f15b6c"  ##1E1E2E
 foreground = "#CDD6F4"
-default_icon = /home/awarewen/Pictures/mypictures/emojis/gura_009.png
 
 [urgency_normal]
 background = "#1c1b1f"" # 2e3a1f

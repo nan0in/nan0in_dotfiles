@@ -5,16 +5,10 @@
 
 binds {
     Alt+Print repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/screenshot.py" "window";
-    };
-    Alt+Shift+Tab repeat=false {
-        spawn "/home/nan0in/.config/niri/scripts/window-tools.py" "cycle" "prev";
-    };
-    Alt+Tab repeat=false {
-        spawn "/home/nan0in/.config/niri/scripts/window-tools.py" "cycle" "next";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/screenshot.py\" window";
     };
     Ctrl+Print repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/screenshot.py" "screen";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/screenshot.py\" screen";
     };
     Mod+0 {
         focus-workspace 10;
@@ -104,7 +98,7 @@ binds {
         set-window-height "-50";
     };
     Mod+Alt+V repeat=false {
-        spawn "/home/nan0in/.config/niri/scripts/window-tools.py" "scratch-send";
+        move-window-to-workspace "scratch" focus=false;
     };
     
     
@@ -176,10 +170,10 @@ binds {
         move-window-to-monitor-up;
     };
     Mod+Ctrl+Shift+W repeat=false {
-        spawn "/home/nan0in/.local/bin/waywallen";
+        spawn "waywallen";
     };
     Mod+Ctrl+Space repeat=false {
-        spawn "fuzzel" "--config" "/home/nan0in/.config/niri/fuzzel/fuzzel.ini";
+        spawn "fuzzel";
     };
     Mod+Ctrl+T repeat=false {
         toggle-column-tabbed-display;
@@ -195,7 +189,7 @@ binds {
         focus-window-down;
     };
     Mod+E repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "folder";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" folder";
     };
     Mod+Escape repeat=false {
         spawn "qs" "-c" "clavis" "ipc" "call" "power-menu" "toggle";
@@ -204,7 +198,7 @@ binds {
         fullscreen-window;
     };
     Mod+F1 repeat=false hotkey-overlay-title="全部快捷键（含覆盖配置）" {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/keybindings.py";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/keybindings.py\"";
     };
     Mod+H {
         focus-column-left;
@@ -216,7 +210,7 @@ binds {
         focus-window-up;
     };
     Mod+L repeat=false {
-        spawn "/home/nan0in/.config/niri-clavis/scripts/lock.py";
+        spawn "sh" "-c" "exec \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/lock.py\"";
     };
     Mod+Left {
         focus-column-left;
@@ -225,7 +219,7 @@ binds {
         maximize-column;
     };
     Mod+N repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "notes";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" notes";
     };
     Mod+P {
         switch-preset-column-width;
@@ -237,13 +231,13 @@ binds {
         focus-workspace-up;
     };
     Mod+Period repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "emoji";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" emoji";
     };
     Mod+Q repeat=false {
         spawn "kitty";
     };
     Mod+R repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/screenshot.py" "region";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/screenshot.py\" region";
     };
     Mod+Return repeat=false {
         spawn "kitty";
@@ -252,7 +246,7 @@ binds {
         focus-column-right;
     };
     Mod+S repeat=false {
-        spawn "/home/nan0in/.config/niri/scripts/window-tools.py" "scratch";
+        focus-workspace "scratch";
     };
     Mod+Shift+0 {
         move-window-to-workspace 10;
@@ -285,10 +279,10 @@ binds {
         move-window-to-workspace 9;
     };
     Mod+Shift+A repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "ocr";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" ocr";
     };
     Mod+Shift+B repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "recover-tray";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" recover-tray";
     };
     Mod+Shift+C repeat=false {
         spawn "qs" "-c" "clavis" "ipc" "call" "control-center" "toggle" "general";
@@ -297,7 +291,7 @@ binds {
         move-window-down;
     };
     Mod+Shift+F repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "float-workspace";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" float-workspace";
     };
     Mod+Shift+H {
         consume-or-expel-window-left;
@@ -319,13 +313,13 @@ binds {
     };
     
     Mod+Shift+R repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/desktop-actions.py" "record";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/desktop-actions.py\" record";
     };
     Mod+Shift+Right {
         consume-or-expel-window-right;
     };
     Mod+Shift+S repeat=false {
-        spawn "/home/nan0in/.config/niri/scripts/window-tools.py" "scratch-send";
+        move-window-to-workspace "scratch" focus=false;
     };
     Mod+Shift+Slash repeat=false {
         show-hotkey-overlay;
@@ -379,10 +373,10 @@ binds {
         focus-workspace-up;
     };
     Print repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/screenshot.py" "region";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/screenshot.py\" region";
     };
     Shift+Print repeat=false {
-        spawn "python3" "/home/nan0in/.config/niri-clavis/scripts/screenshot.py" "menu";
+        spawn-sh "exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/niri-clavis/scripts/screenshot.py\" menu";
     };
     XF86AudioLowerVolume allow-when-locked=true {
         spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-";

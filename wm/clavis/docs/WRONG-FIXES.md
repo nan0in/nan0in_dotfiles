@@ -41,7 +41,6 @@
 Ambxst 原有 541 个跟踪文件迁移前后内容一致。Qt 样式探针加载 kvantum；GTK3 使用 Dracula 时实际背景样式与未指定主题的默认值不同。
 
 QML lint 为 advisory 模式，本次 8 个改动 QML 文件共 89 条 advisory warning。
-日志：`~/.local/state/clavis/wm-validation-20261021-213547/qml-check/qml-lint.log`。
 最后一次嵌套 UI 验证没有 Binding loop / ReferenceError / TypeError；主会话刷新后加载成功。
 本机未安装 ShellCheck；Shell 只做 `bash -n`，未为了验证安装系统包。
 具体日志位于 `~/.local/state/clavis/wm-validation-*/`。
@@ -78,7 +77,6 @@ QML lint 为 advisory 模式，本次 8 个改动 QML 文件共 89 条 advisory 
 174 个原 niri/Hyprland/Ambxst 文件哈希、13 个非绑定 UI 片段/设置文件保持一致。
 本轮只有 Python/配置/文档改动，执行 scoped check.sh、Python 语法及 bash -n，未新增 QML 检查或重启。
 niri PID 仍为 1796，配置已被现有进程自动重载。
-日志：`~/.local/state/clavis/bindings-fix-20261021-225210/`。
 
 ## 后续：按 wrong.md 最新补充继续
 
@@ -96,8 +94,7 @@ niri PID 仍为 1796，配置已被现有进程自动重载。
 本轮验证：135 个组合键无重复、niri validate、systemd unit 校验、Python 语法和外观应用/回退/冲突保护检查通过。
 实际设置页读写已测试；独立 Dolphin 配置和 niri 中检查 Material Dracula 与图标对比，底栏托盘实际向上展开且能外部点击关闭。
 顶部弹层的本轮独立视觉检查被中断，不把它写成已验证结果；方向定位已改用原生锚定。
-QML scoped check 完成，45 条 advisory warnings，日志位于
-`~/.local/state/clavis/continue-fixes-20261021-231815/qml-check/qml-lint.log`。
+QML scoped check 完成，45 条 advisory warnings。
 Clavis 和 clipboard watcher 已按先前确认刷新，正常加载无 ReferenceError / TypeError；niri PID 1796 不变。
 174 个原 niri/Hyprland/Ambxst 配置文件哈希一致；现有同名个人文件的 inode/时间/权限不变，未读取其内容。
 用户同时修改的 ui-preferences.json 已保留，未重置。
@@ -116,7 +113,6 @@ Clavis 和 clipboard watcher 已按先前确认刷新，正常加载无 Referenc
 - 新增的用户名加载动画需求保留为待处理；没有以固定延时或虚假进度把它标为完成。
 
 本轮 scoped QML 检查完成，**9 条 advisory warnings**；当前有效 135 个快捷键、重复 0、niri 校验通过。
-日志：`~/.local/state/clavis/super-tap-dock-20261022-000253/qml-check/qml-lint.log`。
 几何验证：同目录 `geometry-result.json`、`controller-final.log`。
 当前主 niri PID 2110 保持不变。检查时锁屏处于 secure 状态，因此暂未重启 Clavis，避免中断锁屏；
 上述界面改动将在解锁后刷新 Clavis 或下次登录时加载，个人设置和已打开应用保持不变。
@@ -136,9 +132,7 @@ Clavis 和 clipboard watcher 已按先前确认刷新，正常加载无 Referenc
 
 既有 27 项 CTest 的结果均已核验；release fixture 在隔离 Git 环境下单独复验通过，
 避免本地 scoped-check 的临时 Git 变量干扰其自建仓库。更新的翻译已编译，i18n test 通过。
-QML 最新 scoped check 有 **233 条 advisory warnings**，并非零警告；日志：
-`~/.local/state/clavis/completion-20261022-002048/source-check-final/qml-lint.log`。
-详细的窗口、Emoji、蓝牙、动画和绿线结果保存在同一 state 目录；只对已验证完成项划删除线。
+QML 最新 scoped check 有 **233 条 advisory warnings**，并非零警告。
 仍未完成的单 Super、Ambxst 剩余工具、折叠策略与状态栏含义保留在 wrong.md。
 当前尚未达到“全部确凿完成”条件，未执行或预约关机。
 
@@ -169,9 +163,8 @@ qalc 单位换算和 Kitty 窗口实际启动已验证。镜子独立入口的�
 release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整组通过，未修改测试迎合环境。
 三语言目录新增 19 条消息，编译为 2718 条（3 条既有 unfinished 保留）。
 
-本轮最终 scoped check 检查 **5 个 QML 文件，10 条 advisory warnings**，不是全树零警告；
-日志 `/home/nan0in/.local/state/clavis/tools-migration-20261022-123549/completed-check-details/qml-lint.log`。
-功能结果、截图和原文件备份在该 state 目录内。镜像摄像头实现参考
+本轮最终 scoped check 检查 **5 个 QML 文件，10 条 advisory warnings**，不是全树零警告。
+镜像摄像头实现参考
 [Qt Camera](https://doc.qt.io/qt-6/qml-qtmultimedia-camera.html)、
 [VideoOutput](https://doc.qt.io/qt-6/qml-qtmultimedia-videooutput.html)；
 超时单位以[当前 Quickshell 实现](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/services/notifications/notification.cpp)及实际 D-Bus 值为准，
@@ -209,12 +202,10 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 
 ### 本轮验证记录
 
-验证记录：`/home/nan0in/.local/state/clavis/resume-fixes-20261022-134512`。
 - 带 QApplication / Fcitx 的输入组件功能测试通过；拱石、设备、应用滑块均收到实际滚轮事件。
 - Emoji 的 10 个分组数量相加为 3,790；实际鼠标切类、随后键盘输入、混合肤色查找、国旗复制与隐藏通过。
 - 两种锁屏取得安全锁、合成输入后存活、息屏／亮屏后仍保持安全。未调用 PAM，不等于真实睡眠解锁验收。
 - scoped check：11 个 QML 文件及更新脚本通过；**189 条 QML advisory warning**，不是零警告。
-  日志：`/home/nan0in/.local/state/clavis/resume-fixes-20261022-134512/scoped-check-details/qml-lint.log`。
 - 三份翻译已编译；现有 `i18n_manager_tests` 1/1 通过。未改 native 接口，不重复全量 CTest。
 - 源码发布前逐文件比对原始副本，未检测到并发覆盖冲突；未改个人设置。Clavis 已单独刷新，niri 进程未重启。
 
@@ -233,9 +224,7 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 
 回退 helper 的七个分支、Unicode／空格参数及已有工具路由通过；原生文件夹识别 → QML 路由的独立会话验证通过，未实际启动测试文件管理器。
 仅替换 Super+E 的动作，其他有效按键未修改；活动 niri 配置校验通过，niri PID 2064 未变。
-补充检查只覆盖 1 个 QML 与脚本：通过，**1 条 QML advisory warning**，日志：
-`/home/nan0in/.local/state/clavis/resume-fixes-20261022-134512/folder-url-check-details/qml-lint.log`。
-补充完成后已再次单独刷新 Clavis；本轮最终状态另见 `/home/nan0in/.local/state/clavis/resume-fixes-20261022-134512/handoff.json`。
+补充检查只覆盖 1 个 QML 与脚本：通过，**1 条 QML advisory warning**。
 
 
 ## 壁纸配色、自定义颜色与模板查看（2026-10-22）
@@ -292,9 +281,7 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 原生 Qt 客户端发出 `xdg_toplevel.set_minimized` 请求后，Dock 展开、超时收回和恢复窗口通过。
 模板查看器对实际正文、空格／百分号／井号路径、缺失文件及大小上限通过；确认没有生成输出或执行 post-hook。
 
-两批 scoped check 均通过，QML advisory warning 分别为 **29 条（6 文件）**、**22 条（4 文件）**，不是零警告：
-- `/home/nan0in/.local/state/clavis/theme-fixes-20261022-174306/final-check-details/qml-lint.log`
-- `/home/nan0in/.local/state/clavis/theme-fixes-20261022-174306/next-final-check-details/qml-lint.log`
+两批 scoped check 均通过，QML advisory warning 分别为 **29 条（6 文件）**、**22 条（4 文件）**，不是零警告。
 
 三份翻译已编译，现有 `i18n_manager_tests` 1/1 通过；两批现有搜索目录协议检查通过。未改 native 接口，不重复全量 CTest。
 测试只使用独立配置及合成图像；真实挂起唤醒仍待用户验收，Yazi 接入选择仍待回复，未执行或预约关机。
@@ -312,8 +299,7 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 顶部／底部弹层与设置页实际绘制已查看。原生最小化本身沿用已验证实现，不改 compositor。
 复用 DockModel 现有测试并以独立临时样本补充配置和分流行为验证，合计 19 passed；
 三语言目录编译通过，现有 i18n_manager_tests 1/1 通过。
-本次 scoped check 的 3 个 QML 文件有 37 条 advisory warnings，并非零警告；日志：
-`/home/nan0in/.local/state/clavis/folding-20261022-182237/final-check-details/qml-lint.log`。
+本次 scoped check 的 3 个 QML 文件有 37 条 advisory warnings，并非零警告。
 
 真实挂起／密码验收、Yazi 接入选择、单 Super 原生支持、显示复制投影、
 未聚焦亮度／微晕设置、GTK／Qt 控制及 Thunar Material 仍未在本轮完成；不关机。
@@ -330,7 +316,7 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 - 文件夹按最新需求统一 Thunar → Dolphin，**不再 MIME 默认优先**，不改全局关联。
 - 截图默认恢复 Satty；Spectacle 仅手动菜单可选，个人编辑器配置不动。
 - Yazi 独立 overlay 与 Matugen 启用／关闭切换，原个人配置与主题未改；新终端生效。
-- 复制投影：验签后私有安装 wl-mirror；实际 eDP-1 → HDMI-A-1 约 5 秒成功，停止恢复布局，无截图。
+- 复制投影：验签后私有安装 wl-mirror；实际 内置屏 → 外接屏 约 5 秒成功，停止恢复布局，无截图。
 - 原 Ambxst 11 个工具已迁移为 14 入口。真实镜子摄像头默认关闭，未擅自做摄像头实拍。
 - 按最新澄清关闭两项自动折叠选择，客户端按钮最小化直接进 Dock，保留固定项。
 - 默认锁屏静态背景／banner 兜底、快照超时不阻塞认证，隔离渲染已见背景与时钟。
@@ -339,8 +325,7 @@ release_contracts 留有失败记录，后续将该环境从 CTest 隔离后整�
 验证：136 个有效按键无重复；原生输入 6 项、配置 24 项，现有 Niri Python 契约 40 项、
 Matugen registry 集成、翻译目录及 i18n_manager_tests 通过。Qt/GTK 字体保护、Yazi 手改保护、
 安装器连续两次、真实窗口 alpha 像素、投影与隔离设置渲染通过。
-12 个 QML scoped lint 通过，**62 条 advisory warnings**：
-`/home/nan0in/.local/state/clavis/remaining-20261022-185240/qml-lint-late.log`。
+12 个 QML scoped lint 通过，**62 条 advisory warnings**。
 ShellCheck 缺失，保留阻断，不称全量检查通过；独立 Shell/Python 语法已验证。
 备份在同状态目录的 before/、late-before/、deployment-before/、root-before/、docs-before/。
 真实挂起→唤醒→输入密码由你稍后验收，此项不划掉；未执行或预约关机。
@@ -371,7 +356,7 @@ QQ、Clavis 与 Niri 均未重启；个人 Dock 配置未变，未保存截图�
 源码为 `wm/clavis/.local/src/clavis/scripts/system/x11_minimize.py`，安装／卸载只管理自有 unit 链接。
 上游对应路径：[v0.8.3 X11 client message 处理](https://github.com/Supreeeme/xwayland-satellite/blob/v0.8.3/src/xstate/mod.rs#L523)。
 
-验证日志／结果：`/home/nan0in/.local/state/clavis/qq-minimize-20261022-232045/dock-result.json`；Python 语法、systemd unit 校验、隔离安装两次及卸载检查通过。未新增 QML 或更改 native core，无新增 QML lint 范围。
+Python 语法、systemd unit 校验、隔离安装两次及卸载检查通过。未新增 QML 或更改 native core，无新增 QML lint 范围。
 
 ## 最新文件夹策略：Nautilus（2026-10-22）
 
@@ -379,7 +364,7 @@ QQ、Clavis 与 Niri 均未重启；个人 Dock 配置未变，未保存截图�
 已移除仅针对目录的 niri 专用 Dolphin 覆盖、设定系统默认 Nautilus，统一目录路由回归 GIO 默认。
 回退为 Nautilus → Thunar → Dolphin；其他 MIME 关联、Nautilus 偏好与旧管理器保留。
 实际 Super+E 动作打开 Nautilus；五个独立命令成功／失败分支及 Unicode／空格参数通过。
-无 QML／native 改动，不重启桌面。[配置教程](NAUTILUS.md)。备份：`/home/nan0in/.local/state/clavis/nautilus-20261022-233534/`。
+无 QML／native 改动，不重启桌面。[配置教程](NAUTILUS.md)。
 
 ## Waywallen 自动轮换时跟随配色（2026-10-23）
 
@@ -406,9 +391,8 @@ ID、源路径、文件时间与大小组成缓存标识，切换项目或图片
 验证：隔离真实 QML＋Matugen 中模拟自动轮换蓝色视频→红色视频，配色文件实际变化；
 当前真实壁纸生成的主色与独立 Matugen 计算一致。真实缺预览的视频亦已成功取帧并生成主色。
 Qt 翻译目录编译、已有 i18n_manager_tests 1/1、scoped check 均通过；
-2 个 QML 文件有 **1 条 advisory warning**，日志：
-`/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/quality/qml-lint.log`。
-仅刷新 Clavis，Niri 和已打开应用未重启；配置和修复前源码备份位于 `/home/nan0in/.local/state/clavis/waywallen-colors-20261023-010908/before/`。
+2 个 QML 文件有 **1 条 advisory warning**。
+仅刷新 Clavis，Niri 和已打开应用未重启。
 
 ## 挂起红屏、取色/OCR、Launcher 换算与 Waywallen 取色
 
@@ -455,8 +439,7 @@ XDG 目录、仅 quickshell 模板）通过；`waywallen_status.py` 图片/视�
 别名筛选／展示、Tab、`/convert 1 km to m` 参数、方向键＋Enter、点击 Emoji、未知命令
 不执行、文件模式切换命令均通过，并检查命令列表实际渲染。未新增仓库测试。
 翻译目录编译成功，已有 i18n_manager_tests 1/1 通过；3 个 QML 的 scoped check 通过，
-有 **38 条 advisory warnings**，保留日志：
-`/home/nan0in/.local/state/clavis/slash-hints-20261024-204913/quality/qml-lint.log`。
+有 **38 条 advisory warnings**。
 源码／文档修改前备份及隔离验证记录位于同目录。挂起后锁屏仍待用户真实验收，不划掉。
 
 ## 后端切回取色与 Nyxuri 窗口动画（2026-10-24）
@@ -469,8 +452,7 @@ XDG 目录、仅 quickshell 模板）通过；`waywallen_status.py` 图片/视�
 参考项目架构、配置链路及差异分析见 [NYX-MOTION.md](NYX-MOTION.md)。已部署独立
 `desktop-motion.kdl`，在个人规则之前读取，采用参考原生动画并按用户要求默认浮动；
 完整配置解析、真实隔离窗口默认浮动／后续规则平铺通过。只更新两个管理文件及对应清单，
-19 个个人配置与设置文件哈希未变。验证及修改前备份：
-`/home/nan0in/.local/state/clavis/continue-20261024-205907/`。
+19 个个人配置与设置文件哈希未变。
 Waywallen 圆盘＋自定义曲线已在后续完成；真实挂起认证仍保留未完成项。
 
 刷新后 Clavis 按当前壁纸正常重新生成了 `window-appearance.json` 的壁纸色缓存与对应微晕 KDL；
@@ -493,10 +475,9 @@ Waywallen 圆盘＋自定义曲线已在后续完成；真实挂起认证仍保�
 
 隔离嵌套 niri 中加载真实 `ColorPickerService`／`ColorPickerOverlay` 验证：截图非纯色、
 两个指针位置的采样与 PNG 对应像素一致、单击取色复制 HEX、结果卡片渲染、关闭后重新
-打开均通过；截图见 `/home/nan0in/.local/state/clavis/color-picker-fixture/`。改动 QML
+打开均通过。改动 QML
 经 `qmlformat` 与 `qmllint` 通过（退出码 0，**33 条 advisory warnings**，主要是动态主题
-属性触发的 `missing-property` 与既有的 `PanelWindow` `uncreatable-type`；日志：
-`/home/nan0in/.local/state/clavis/color-picker-fixture/quality/qml-lint.log`）；
+属性触发的 `missing-property` 与既有的 `PanelWindow` `uncreatable-type`）；
 `color_sampler.py` 编译检查通过。三份翻译目录补充取色器文案并成功编译，
 `i18n_manager_tests` 1/1 通过。嵌套 winit 环境中在遮罩显示时从外部再跑
 `grim` 可能等待数秒，属于该隔离后端的呈现时序，不影响取色器自身的截图与采样。
@@ -532,8 +513,7 @@ niri 自带截图 UI 只显示主题光标；本机「猫标」是白色猫头�
 - 嵌套 niri 加载真实服务：`begin` → selecting，`accept({x:100,y:200}, 10,20,30,40)` →
   200 ms 后 accepted／`30x40+110+220`，`clear` → idle，再次 `begin`＋`cancel` → cancelled。
 - 嵌套 niri 加载真实 `RegionSelectionWindow`：参考线、十字光标区域和
-  「Drag to select a region · Esc to cancel」提示均渲染；截图
-  `/tmp/opencode/region-visual.png`（临时验证产物）。
+  「Drag to select a region · Esc to cancel」提示均渲染。
 - 假 `qs`／`grim`／`satty` 集成：accepted 时实际命令为
   `grim -g 110,220 30x40 <临时图>` 并打开 Satty；负坐标 `100x200+-1920+0` 转为
   `grim -g -1920,0 100x200`；非法几何提示「区域几何无效」且不调用 grim；
@@ -590,12 +570,12 @@ niri 自带截图 UI 的 Space／Return 保存、Ctrl+C 仅复制、P 指针、E
   accepted／save，Ctrl+C → copy，E → edit，P+Space → pointer=true，Esc → cancelled；
   `screenshot-edit` 与 `record` → 立即 accepted／edit，不等待按键。该隔离环境只有一个输出，
   多输出下的键盘焦点切换尚未实测。
-- 视觉截图 `/tmp/opencode/region-actions-visual2.png`：选择框、尺寸标签、底部动作条同时渲染。
+- 视觉检查：选择框、尺寸标签、底部动作条同时渲染。
 - 假 `qs`／`grim`／`satty`／`wl-copy` 集成：save 生成 `Screenshot-...png`、调用 wl-copy 且不启动
   Satty；copy 无文件、无 Satty；edit 启动 Satty；pointer 传 `grim -c`；auto-editor 的 begin
   动作为 `screenshot-edit`；grabit 菜单分别执行 `grabit --pin` 与 `grabit -e -c`。
-- `qmlformat` 检查通过；`check.sh` 改动范围通过，27 条 advisory warning，日志
-  `/tmp/clavis-check.6haLkI`；Python `py_compile` 通过；`lrelease` 生成 2838 条翻译，
+- `qmlformat` 检查通过；`check.sh` 改动范围通过，27 条 advisory warning；
+  Python `py_compile` 通过；`lrelease` 生成 2838 条翻译，
   0 条未完成。grabit 未安装，真实钉图／标注待安装后验收。
 
 ## Waywallen 圆盘/渐隐过渡（2026-10-26）
@@ -629,7 +609,7 @@ Waywallen 后端此前只调用 D-Bus，Clavis 的过渡区被隐藏，圆盘与
 - 同一夹具新增 `arm`/`begin` 拆分验证：`arm` 后覆盖层 `armed: true, playing: false,
   progress: 0`，截图中旧图铺满、假新背景完全不可见；`begin` 后 `playing: true`，
   截到圆孔，旧图在外、假新背景在内。证明“先铺旧图、再开始过渡”的时序成立。
-- `waywallen_status.py` `py_compile` 通过；`grim -o eDP-1` / `grim -o HDMI-A-1`
+- `waywallen_status.py` `py_compile` 通过；分别捕获内置屏和外接屏，
   实测写出 1920×1080 PNG；`check.sh` changed scope 通过（27 条 advisory，新增 1 条为
   Quickshell tooling VFS 尚未登记新 singleton 的提示，运行时配置已成功加载）。
 - 真实桌面未替用户切换壁纸，也未重启 Shell/Niri；待用户点上一张/下一张验收。

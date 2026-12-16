@@ -18,11 +18,14 @@ nan0in's dotfiles for Arch Linux — **Hyprland + KDE Plasma + niri/Clavis** 多
 首先安装好GNU Stow克隆仓库后进入根执行
 
 ```bash
-git clone git@github.com:nan0in/nan0in_dotfiles.git 
+git clone git@github.com:nan0in/nan0in_dotfiles.git
+cd nan0in_dotfiles
 bash install.sh
 ```
 
-脚本会把 `config`、`fcitx5`、`home` 三个包 stow 到 `$HOME`，并从 `.zshrc.secrets.example` 生成 `~/.zshrc.secrets`（填入你的 API key）
+脚本会把 `wm/ambxst`、`config`、`fcitx5`、`home` 四个包 stow 到 `$HOME`，并在缺失时从示例创建 `~/.zshrc.secrets`。
+
+机器专属的项目路径、工具链、代理和别名放在 `~/.zshrc.local`，密钥放在 `~/.zshrc.secrets`。两者均不入库，Zsh 最后加载本机覆盖文件。桌面配置默认不绑定显卡或显示器接口；Clavis 首次安装后可在显示设置中调整布局。
 
 > `theme/` 包含 SDDM/grub 主题，需要 root 权限手动安装，不在脚本范围内。
 
@@ -82,10 +85,10 @@ config/.config/
 
 参考 [chaneyzorn](https://github.com/chaneyzorn/dotfiles?tab=readme-ov-file) 的方法：
 
-1. 在 home 目录下创建 stow 目录：`mkdir ~/projects/nan0in_dotfiles`
+1. 选择工作目录并创建仓库目录：`mkdir -p nan0in_dotfiles`
 2. 在 stow 目录下按包分类创建子目录，如 `mkdir -p nan0in_dotfiles/config/.config/hypr`
 3. 将真实配置文件拷贝到对应子目录
-4. 运行 `stow --adopt config` — 会将 `$HOME` 下同路径的文件**移动**到 stow 目录并创建符号链接
+4. 在仓库根目录运行 `stow --target="$HOME" --adopt config` — 会将 `$HOME` 下同路径的文件**移动**到 stow 目录并创建符号链接
 5. 用 `git commit` + `git checkout` 选择性保留或回退变更
 
 ### Stow 常用操作
@@ -244,15 +247,14 @@ sudo pacman -S ttf-lxgw-wenkai
 - 原主题：[TomorrowX6/arch-grub](https://github.com/TomorrowX6/arch-grub)
 - 背景：`nan0in_banner.png`
 - 字体：Maple Mono NF CN（`.pf2` 已内置）
-- 分辨率：推荐 `2560x1600,2560x1440,1920x1080,auto`
+- 分辨率：使用自动选择，按需在本机调整。
 
 手动安装：
 
 ```bash
-cd ~/projects/nan0in_dotfiles
+# 在仓库根目录执行
 sudo cp -r theme/grub/blackice /boot/grub/themes/
 sudo sed -i 's|^#*GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/blackice/theme.txt"|' /etc/default/grub
-sudo sed -i 's|^#*GRUB_GFXMODE=.*|GRUB_GFXMODE="2560x1600,2560x1440,1920x1080,auto"|' /etc/default/grub
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
@@ -289,9 +291,9 @@ yay -S go-musicfox
 | [Herdr](config/.config/herdr/config.toml) | Dracula 主题、tmux 风格分屏与 Alt 窗格导航 |
 | [IDA 主题](home/.local/share/ida-theme/) | Dracula 配色、Maple Mono 字体定制 |
 | [Neovim](config/.config/nvim/lua/) | Markdown 渲染、公式预览、图片粘贴、200 列阅读区、F5 编译、翻译、Conform 格式化、tmux 联动 |
-| [Yazi](config/.config/yazi/) | Git 状态、Starship、圆角边框、压缩包预览及 WPS/VLC/浏览器打开规则 |
+| [Yazi](config/.config/yazi/) | Git 状态、Starship、圆角边框、压缩包预览、[本地与 SSH 看图](config/.config/yazi/IMAGE-VIEWING.md)及 WPS/VLC/浏览器打开规则 |
 | [tmux](home/.tmux.conf) | tmux-fzf、Vim 窗格导航、自定义 Alt 快捷键 |
-| [Shell](home/.zshrc) | Yazi 退出同步目录、代理切换、uv/venv 与个人工具入口 |
+| [Shell](home/.zshrc) | Yazi 退出同步目录、uv 别名、按需加载开发工具和本地配置 |
 | [Zen 外观](config/.config/zen-clavis/) | 透明侧栏、Clavis 配色联动；仅外观配置，不包含浏览数据 |
 
 ### 桌面
@@ -505,4 +507,3 @@ dotfiles 内置源码与 fork 的 `nan0in` 分支核心源码保持同步；不 
 # License
 
 MIT（Clavis 源码遵循其 GPL-3.0 许可证；第三方一言句库、转换数据和其他文库见各自来源与许可说明）。
-

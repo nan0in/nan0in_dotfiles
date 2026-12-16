@@ -5,7 +5,7 @@
 - `config/.config/hypr/hyprland.conf`：实际仍使用 conf.d 入口。
 - `conf.d/00-vars.conf`、`60-binds.conf`、`90-local.conf`：个人程序、快捷键和最后覆盖。
 - `config/.config/ambxst/binds.json`、`hypr/lua/binds.lua`：补充 Ambxst 面板动作语义。
-- 本机现有 niri 配置：保留显示器、窗口规则、截图、工作区等迁移成果。
+- niri 配置：保留窗口规则、截图和工作区设置，显示器自动检测。
 
 conf.d 的注释与旧 Lua 不完全一致时，优先看实际 conf.d 与当前脚本。
 本次不修改这些旧文件；调整仅写入新的 niri-clavis 配置。
@@ -75,9 +75,9 @@ niri 原生交互处理，不复制 Hyprland bindm 调度器。
 - Super+1…9/0：命名工作区 1…10；Shift+数字送窗并跟随，Alt+数字静默送窗。
 - Super+Shift+Z/X、Super+滚轮：上下切换工作区。niri 的工作区排列是垂直的，
   不照搬 Hyprland 三指水平 workspace 手势；niri 手势由 compositor 本身决定。
-- Super+S：进入/返回 scratch；Super+Shift+S / Alt+V：送入 scratch，不跟随。
+- Super+S：聚焦 scratch；Super+Shift+S / Super+Alt+V：送入 scratch，不跟随。
 - scratch 是普通命名工作区，不是 Hyprland `special:magic` 的叠加层。
-- Alt+Tab/Alt+Shift+Tab：当前工作区按布局顺序循环，不是全局最近使用 MRU。
+- Alt+Tab / Alt+Shift+Tab：使用 Niri 默认窗口切换器。
 
 ## 笔记、Emoji、录屏、OCR 数据
 
@@ -110,7 +110,7 @@ Google Lens 改为浏览器中手动选图，不迁移旧自动上传流程。
 
 ## 自启、硬件、外观
 
-保留双屏参数、光标、输入法和已有窗口规则，新增 IDA/Hex-Rays app-id 的默认平铺规则。
+保留光标、输入法和已有窗口规则，新增 IDA/Hex-Rays app-id 的默认平铺规则。
 应用内部 dock/tab 不是 Wayland 顶层窗口，不由 compositor 分开平铺；不复用旧配置中
 范围过宽的通用 Output/Strings 标题规则，以免影响其他应用。
 
