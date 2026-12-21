@@ -41,14 +41,27 @@ return {
     opts = {
       snippets = { preset = "luasnip" },
       keymap = {
-        preset = "default",
+        preset = "super-tab",
         ["<C-u>"] = { "scroll_documentation_up", "fallback" },
         ["<C-d>"] = { "scroll_documentation_down", "fallback" },
-        ["<CR>"] = { "accept", "fallback" },
+        ["<Tab>"] = {
+          function(cmp)
+            if cmp.snippet_active() then
+              return cmp.accept()
+            else
+              return cmp.select_and_accept()
+            end
+          end,
+          "snippet_forward",
+          "fallback",
+        },
       },
 
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
+        per_filetype = {
+          markdown = { inherit_defaults = true, "omni" },
+        },
         providers = {
           lsp = { name = "LSP" },
           path = { name = "Path" },
@@ -60,6 +73,7 @@ return {
       completion = {
         trigger = { prefetch_on_insert = false },
         list = {
+          max_items = 20,
           selection = {
             preselect = true,
             auto_insert = false,
@@ -67,16 +81,23 @@ return {
         },
 
         documentation = {
-          auto_show = true,
-          auto_show_delay_ms = 200,
+          auto_show = false,
+          auto_show_delay_ms = 750,
           window = {
             border = "rounded",
             winblend = 0,
             winhighlight = "Normal:BlinkCmpDoc,FloatBorder:BlinkCmpDocBorder,EndOfBuffer:BlinkCmpDoc",
+            direction_priority = {
+              menu_north = { "n", "s", "e", "w" },
+              menu_south = { "s", "n", "e", "w" },
+            },
           },
         },
 
         menu = {
+          auto_show = true,
+          max_height = 10,
+          direction_priority = { "s", "n" },
           border = "rounded",
           winblend = 0,
           winhighlight = "Normal:BlinkCmpMenu,FloatBorder:BlinkCmpMenuBorder,CursorLine:BlinkCmpMenuSelection,Search:None",
@@ -84,9 +105,7 @@ return {
           draw = {
             columns = {
               { "kind_icon" },
-              { "label", "label_description", gap = 1 },
-              { "kind" },
-              { "source_name" },
+              { "label", gap = 1 },
             },
             components = {
               kind_icon = {
@@ -99,7 +118,7 @@ return {
                 end,
               },
               label = {
-                width = { fill = true, max = 60 },
+                width = { fill = true, max = 13 },
                 text = function(ctx)
                   return ctx.label .. ctx.label_detail
                 end,
@@ -108,14 +127,14 @@ return {
                 end,
               },
               label_description = {
-                width = { max = 30 },
+                width = { max = 20 },
                 text = function(ctx)
                   return ctx.label_description
                 end,
                 highlight = "BlinkCmpLabelDetail",
               },
               source_name = {
-                width = { max = 30 },
+                width = { max = 10 },
                 text = function(ctx)
                   return "[" .. ctx.source_name .. "]"
                 end,

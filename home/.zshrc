@@ -55,7 +55,9 @@ plugins=(z git zsh-syntax-highlighting extract web-search jsontools vi-mode zsh-
 
 export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
-# kitty / kitten completion must be on fpath before Oh My Zsh runs compinit.
+# Custom completions and kitty / kitten completion must be on fpath before
+# Oh My Zsh runs compinit.
+fpath=("$HOME/.zsh/site-functions" $fpath)
 if [[ -d /usr/lib/kitty/shell-integration/zsh/completions ]]; then
   fpath=(/usr/lib/kitty/shell-integration/zsh/completions $fpath)
 fi

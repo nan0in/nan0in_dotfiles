@@ -3,7 +3,7 @@ return {
     "saghen/blink.cmp",
     opts = {
       keymap = {
-        ["<C-Space>"] = { "show" },
+        ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
       },
       completion = {
         menu = {
