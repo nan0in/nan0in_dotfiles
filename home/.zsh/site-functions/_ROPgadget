@@ -1,0 +1,43 @@
+#compdef ROPgadget
+
+# Zsh completion for ROPgadget (https://github.com/JonathanSalwan/ROPgadget)
+
+_ROPgadget() {
+  local -a args=(
+    '(-h --help)'{-h,--help}'[Show help message and exit]'
+    '(-v --version)'{-v,--version}'[Display the ROPgadget version]'
+    '(-c --checkUpdate)'{-c,--checkUpdate}'[Check if a new version is available]'
+    '--binary[Specify a binary filename to analyze]:binary:_files'
+    '--opcode[Search opcode in executable segment]:opcodes:'
+    '--string[Search string in readable segment]:string:'
+    '--memstr[Search each byte in all readable segment]:string:'
+    '--depth[Depth for search engine]:nbyte:[default 10]'
+    '--only[Only show specific instructions]:key:'
+    '--filter[Suppress specific mnemonics]:key:'
+    '--range[Search between two addresses]:start-end:'
+    '--badbytes[Reject specific bytes in the gadget address]:byte:'
+    '--rawArch[Specify an arch for a raw file]:arch:(x86 arm arm64 sparc mips ppc riscv)'
+    '--rawMode[Specify a mode for a raw file]:mode:(32 64 arm thumb)'
+    '--rawEndian[Specify an endianness for a raw file]:endian:(little big)'
+    '--re[Filter gadgets with a regular expression]:re:'
+    '--offset[Specify an offset for gadget addresses]:hexaddr:'
+    '--ropchain[Enable ROP chain generation]'
+    '--thumb[Use thumb mode for the search engine (ARM only)]'
+    '--console[Use an interactive console for search engine]'
+    '--norop[Disable ROP search engine]'
+    '--nojop[Disable JOP search engine]'
+    '--callPreceded[Only show gadgets which are call-preceded]'
+    '--nosys[Disable SYS search engine]'
+    '--multibr[Enable multiple branch gadgets]'
+    '--all[Disable the removal of duplicate gadgets]'
+    '--noinstr[Disable gadget instructions console printing]'
+    '--dump[Output gadget bytes]'
+    '--silent[Disable printing of gadgets during analysis]'
+    '--align[Align gadget addresses (in bytes)]:align:'
+    '--mipsrop[MIPS useful gadgets finder]:rtype:(stackfinder system tails lia0 registers)'
+  )
+
+  _arguments -s -S $args
+}
+
+_ROPgadget "$@"
