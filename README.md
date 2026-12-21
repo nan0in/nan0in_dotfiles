@@ -5,7 +5,11 @@
 > 实时证明ext4+lvm是稳定且舒适的
 
 nan0in's dotfiles for Arch Linux — **Hyprland + KDE Plasma + niri/Clavis** 多桌面环境.
-使用 [GNU Stow](https://www.gnu.org/software/stow/) 管理配置文件，通过符号链接让 `$HOME` 下的文件直接指向此仓库，编辑即追踪。
+使用 [GNU Stow](https://www.gnu.org/software/stow/) 管理共享配置。本机同时使用仓库链接、独立文件和首次安装时复制的模板。
+
+> [!WARNING]
+> **已有配置的机器不要直接全量安装、`restow` 或 `--adopt`。** 先看[本机配置与更新注意事项](#本机配置与更新注意事项)。
+> 已链接的文件就是正在使用的配置，修改、删除或切换 Git 分支也会影响本机；独立文件则不会随 `git pull` 更新，换机前要另行备份。
 
 ## 目录
 
@@ -13,9 +17,37 @@ nan0in's dotfiles for Arch Linux — **Hyprland + KDE Plasma + niri/Clavis** 多
 - **桌面**：[Niri Clavis](https://github.com/StatIndet/quickshell)
 - **输入 / 字体**：Fcitx5-Rime + 雾凇拼音 + Mozc；Maple Mono NF CN、霞鹜文楷。
 
+## 本机配置与更新注意事项
+
+以下是维护机的实际部署，不是新安装的默认布局。**同一目录可能一部分跟随仓库，另一部分只保存在本机。**
+
+| 模块 | 跟随仓库的部分 | 本机独立维护的部分 |
+|---|---|---|
+| Zsh / tmux | `~/.zshrc`、`~/.tmux.conf` | 项目路径、代理、工具链和别名写入 `~/.zshrc.local`。可选的 `~/.zshrc.secrets` 先加载，`.zshrc.local` 最后加载。 |
+| Yazi | `~/.config/yazi/plugins/` 等 | `yazi.toml`、`keymap.toml` 和 `~/.local/bin/yazi-image-open` 配套使用；本机 F3 看图依赖这三处，仓库默认不含该绑定。 |
+| Waybar / Neovim | Waybar 的 `scripts/`、Neovim 的部分插件配置 | `~/.config/waybar/{config,style.css}`、`~/.config/nvim/lua/{config/node.lua,plugins/lsp.lua}` |
+| Hyprland | 如 `conf.d/55-animations.conf` | `conf.d/` 下的环境、屏幕、输入、按键和 `90-local.conf`，以及 `lua/` 下的环境、屏幕和输入配置。 |
+| Clavis | `~/.local/src/clavis`、`~/.config/quickshell/clavis` 和部分用户服务链接 | `~/.config/niri-clavis/` 是可写副本。改当前桌面用 `local.kdl` 或设置界面；改仓库模板不会直接更新运行目录。详见 [Clavis 部署说明](wm/clavis/README.md)。 |
+
+换机时还要单独检查 Dunst 的 `dunstrc`、Ambxst 当前配置与预设的 `bar.json`、字体和终端配置。Plasma 的 `~/.config/systemd/user/plasma-plasmashell.service.d/80-nvidia-waywallen.conf` 是本机显卡适配，不要默认搬到其他硬件上。
+
+### 更新前先检查
+
+在仓库根目录比较实际路径。下面第一组在维护机上指向同一文件，第二组是两个独立文件：
+
+```bash
+git status --short
+realpath -e ~/.zshrc home/.zshrc
+realpath -e ~/.config/yazi/yazi.toml config/.config/yazi/yazi.toml
+```
+
+- **路径相同**：先在仓库外的持久目录备份实际内容，另记链接目标。清理仓库前先把要保留的功能迁到本机并验证。仅复制链接、备份到 `/tmp` 或依赖 Git 历史，都不能保证找回未提交的内容。
+- **路径不同**：先比较差异，按需合并。遇到冲突不要删除本机文件，也不要把整个目录重新链接到仓库。`realpath -e` 报错时先检查文件是否缺失或链接是否失效。
+- **检查范围**：`bash install.sh status` 每个包只抽查一个文件；`--dry-run` 只打印计划执行的命令，不会实际检查 Stow 冲突。两者都不能替代逐项核对。
+
 ## 快速安装
 
-首先安装好GNU Stow克隆仓库后进入根执行
+以下适用于没有同名配置的新环境。先安装 GNU Stow，再克隆仓库并进入根目录：
 
 ```bash
 git clone git@github.com:nan0in/nan0in_dotfiles.git
@@ -25,7 +57,7 @@ bash install.sh
 
 脚本会把 `wm/ambxst`、`config`、`fcitx5`、`home` 四个包 stow 到 `$HOME`，并在缺失时从示例创建 `~/.zshrc.secrets`。
 
-机器专属的项目路径、工具链、代理和别名放在 `~/.zshrc.local`，密钥放在 `~/.zshrc.secrets`。两者均不入库，Zsh 最后加载本机覆盖文件。桌面配置默认不绑定显卡或显示器接口；Clavis 首次安装后可在显示设置中调整布局。
+`~/.zshrc.local` 需自行创建，和 `~/.zshrc.secrets` 一样不入库。桌面模板默认不绑定显卡或显示器接口；Clavis 首次安装后可在显示设置中调整布局。
 
 > `theme/` 包含 SDDM/grub 主题，需要 root 权限手动安装，不在脚本范围内。
 
@@ -81,15 +113,12 @@ config/.config/
 
 ## 收集与管理配置文件
 
-### 初次收集（--adopt 方法）
+### 初次收集已有配置
 
-参考 [chaneyzorn](https://github.com/chaneyzorn/dotfiles?tab=readme-ov-file) 的方法：
+先按[更新前检查](#更新前先检查)确认文件归属并备份。只将可共享的部分复制到对应包，检查差异，排除本机路径、密钥和运行数据，再决定是否改为链接。
 
-1. 选择工作目录并创建仓库目录：`mkdir -p nan0in_dotfiles`
-2. 在 stow 目录下按包分类创建子目录，如 `mkdir -p nan0in_dotfiles/config/.config/hypr`
-3. 将真实配置文件拷贝到对应子目录
-4. 在仓库根目录运行 `stow --target="$HOME" --adopt config` — 会将 `$HOME` 下同路径的文件**移动**到 stow 目录并创建符号链接
-5. 用 `git commit` + `git checkout` 选择性保留或回退变更
+> [!CAUTION]
+> `--adopt` 会把目标端已有的文件移进仓库，再用链接替代原文件。此时回退仓库文件也会回退本机正在使用的内容。不要把它当作解决安装冲突的常规步骤。
 
 ### Stow 常用操作
 
@@ -101,7 +130,7 @@ config/.config/
 | `stow -R <pkg>` | 移除后重新创建（结构调整后使用） |
 | `stow --adopt <pkg>` | 将已有文件移入 stow 并创建符号链接 |
 
-> **冲突处理**：当目标文件已存在时，可手动删除或使用 `--adopt` + git 操作处理。
+> **冲突处理**：遇到已有配置时先停止，核对真实路径并比较内容。需要保留本机版本时跳过冲突包，不要为了安装成功而删除文件。
 
 ### 基础工具
 
@@ -150,8 +179,9 @@ zsh 启动时使用本地语录，保留 piano 字符画、fastfetch 和 lolcat�
 ```bash
 python3 scripts/update-hitokoto.py
 python3 scripts/update-extra-fortunes.py
-./install.sh stow home config
 ```
+
+句库目录已链接时无需重新安装整个 `home` 或 `config` 包。若新增文件未出现在本机，先检查目录和文件的链接关系。
 
 缺少本地句库时回退到系统 fortune；缺少新脚本时保留原启动显示逻辑。
 
