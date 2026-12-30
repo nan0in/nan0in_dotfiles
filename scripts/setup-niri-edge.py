@@ -20,7 +20,7 @@ BINARY = PREFIX / 'bin/niri'
 MANIFEST = PREFIX / 'installed.json'
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
 PATCHES = sorted((PACKAGE / 'patches').glob('*.patch'))
-BUILD_VERSION = '26.04 (clavis-native-1 b2aaeb3)'
+BUILD_VERSION = '26.04 (clavis-native-1 block-out-hide-1 b2aaeb3)'
 PAIRS = [(PACKAGE / '.config/systemd/user' / name, CONFIG / 'systemd/user' / name)
          for name in ('niri.service.d/90-niri-edge.conf', 'clavis-shell.service.d/90-niri-edge.conf')]
 
@@ -78,6 +78,42 @@ def private_clang(env):
                                            + ' ' + env.get('BINDGEN_EXTRA_CLANG_ARGS', '')).strip()
 
 
+def resolve_commit(source, candidate, remote='origin'):
+    run('git', '-C', source, 'fetch', '--tags', remote)
+    probe = ['git', '-C', str(source), 'cat-file', '-e', candidate + '^{commit}']
+    if subprocess.run(probe, capture_output=True).returncode:
+        subprocess.run(['git', '-C', str(source), 'fetch', remote, candidate], check=False, capture_output=True)
+    if subprocess.run(probe, capture_output=True).returncode:
+        raise SystemExit('Commit not available from ' + str(remote) + ': ' + candidate)
+
+
+def preflight(candidate, remote='origin'):
+    # Checks the patch set against a candidate commit. Fetches refs into the source
+    # cache but never touches its checkout, patched sources, manifest or binary.
+    CACHE.mkdir(parents=True, exist_ok=True)
+    source = CACHE / 'source'
+    if not source.exists():
+        run('git', 'clone', '--no-checkout', '--filter=blob:none', URL + '.git', source)
+    resolve_commit(source, candidate, remote)
+    with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+        archive = Path(tmp) / 'source.tar'
+        run('git', '-C', source, 'archive', '--format=tar', '-o', archive, candidate)
+        tree = Path(tmp) / 'tree'
+        tree.mkdir()
+        with tarfile.open(archive) as stream:
+            stream.extractall(tree, filter='data')
+        for patch in PATCHES:
+            result = subprocess.run(['git', '-C', str(tree), 'apply', '--check', '-v', str(patch)],
+                                    capture_output=True, text=True)
+            if result.returncode:
+                print('FAIL ' + patch.name)
+                print((result.stderr or result.stdout).strip())
+                raise SystemExit(1)
+            run('git', '-C', tree, 'apply', patch)
+            print('OK   ' + patch.name)
+    print('All ' + str(len(PATCHES)) + ' patch(es) apply to ' + candidate + '; nothing was installed.')
+
+
 def build():
     if PREFIX.exists() and not MANIFEST.is_file():
         raise SystemExit('Existing unmanaged private prefix preserved: ' + str(PREFIX))
@@ -87,13 +123,15 @@ def build():
     source = CACHE / 'source'
     if not source.exists():
         run('git', 'clone', '--no-checkout', '--filter=blob:none', URL + '.git', source)
-        run('git', '-C', source, 'checkout', '--detach', COMMIT)
-    actual = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
     dirty = subprocess.check_output(['git', '-C', str(source), 'status', '--porcelain'], text=True)
-    if actual != COMMIT or dirty:
-        raise SystemExit('Source cache differs from the pinned clean checkout; preserved.')
+    if dirty:
+        raise SystemExit('Source cache was edited manually; preserved.')
+    actual = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+    if actual != COMMIT:
+        resolve_commit(source, COMMIT)
+        run('git', '-C', source, 'checkout', '--detach', COMMIT)
     patches = {p.name: digest(p) for p in PATCHES}
-    patch_id = hashlib.sha256(json.dumps(patches, sort_keys=True).encode()).hexdigest()[:16]
+    patch_id = hashlib.sha256(json.dumps({'commit': COMMIT, 'patches': patches}, sort_keys=True).encode()).hexdigest()[:16]
     custom = CACHE / ('desktop-source-' + patch_id)
     ownership = CACHE / ('desktop-source-' + patch_id + '.json')
     if custom.exists():
@@ -109,9 +147,13 @@ def build():
         custom.mkdir()
         with tarfile.open(archive) as stream:
             stream.extractall(custom, filter='data')
-        for patch in PATCHES:
-            run('git', '-C', custom, 'apply', '--check', patch)
-            run('git', '-C', custom, 'apply', patch)
+        try:
+            for patch in PATCHES:
+                run('git', '-C', custom, 'apply', '--check', patch)
+                run('git', '-C', custom, 'apply', patch)
+        except subprocess.CalledProcessError:
+            shutil.rmtree(custom, ignore_errors=True)
+            raise SystemExit('A patch failed to apply; partial source removed: ' + str(custom))
         ownership.write_text(json.dumps({str(p.relative_to(custom)): digest(p) for p in custom.rglob('*') if p.is_file()}, sort_keys=True))
     env = os.environ.copy()
     env.update(CARGO_TARGET_DIR=str(CACHE / 'target'), CARGO_BUILD_JOBS='6', NIRI_BUILD_VERSION_STRING=BUILD_VERSION)
@@ -132,6 +174,10 @@ def build():
 
 
 def select(enable):
+    profile = CONFIG / 'niri-clavis/config.kdl'
+    if enable and profile.is_file() and 'screencast-omit' in profile.read_text():
+        raise SystemExit('Profile config still contains the removed screencast-omit rule; '
+                         'delete the obs-exclusion-capture managed block before enabling.')
     # Never replace a personal file, link or symlinked ancestor.
     for src, dst in PAIRS:
         if any(p.is_symlink() for p in dst.parents if p != CONFIG.parent):
@@ -163,12 +209,18 @@ def select(enable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['build', 'enable', 'disable', 'check'])
-    action = parser.parse_args().action
-    if action == 'build':
+    parser.add_argument('action', choices=['build', 'enable', 'disable', 'check', 'preflight'])
+    parser.add_argument('--commit', default=COMMIT,
+                        help='candidate commit for preflight (default: the pinned UPSTREAM commit)')
+    parser.add_argument('--url', default=None,
+                        help='fetch the preflight candidate from this repository URL instead of UPSTREAM')
+    args = parser.parse_args()
+    if args.action == 'build':
         build()
-    elif action in ('enable', 'disable'):
-        select(action == 'enable')
+    elif args.action in ('enable', 'disable'):
+        select(args.action == 'enable')
+    elif args.action == 'preflight':
+        preflight(args.commit, args.url or 'origin')
     else:
         check_binary()
         print('Pinned private binary: ' + str(BINARY))

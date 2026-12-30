@@ -1,0 +1,384 @@
+From 3a90b6bd5aa7bc8316bbca0a72b21c55001dfb06 Mon Sep 17 00:00:00 2001
+From: greyxp1 <greyxp999@gmail.com>
+Date: Tue, 29 Dec 2026 02:53:41 +0800
+Subject: [PATCH] block-out-from: add kind="hide"
+
+Backport of upstream niri commit 689c1e914a5af782a476e433b79c15554bf5a312
+(PR #4800) onto the pinned niri-edge baseline with 0001-native-desktop.patch
+already applied. Docs are omitted; two hunks were re-anchored by hand
+(niri-config/src/window_rule.rs, src/layout/tile.rs).
+---
+ niri-config/src/appearance.rs  | 17 ++++++++++++++++-
+ niri-config/src/layer_rule.rs  |  2 +-
+ niri-config/src/lib.rs         |  5 ++++-
+ niri-config/src/window_rule.rs |  2 +-
+ resources/default-config.kdl   |  4 ++++
+ src/layer/mapped.rs            |  4 ++++
+ src/layout/closing_window.rs   | 31 +++++++++++++++----------------
+ src/layout/floating.rs         |  5 +++--
+ src/layout/scrolling.rs        |  5 +++--
+ src/layout/tile.rs             |  4 ++++
+ src/niri.rs                    |  8 +++++++-
+ src/render_helpers/mod.rs      | 13 +++++++++----
+ src/render_helpers/snapshot.rs |  4 ++++
+ src/ui/mru.rs                  |  3 +++
+ src/window/mapped.rs           |  4 ++++
+ 15 files changed, 82 insertions(+), 29 deletions(-)
+
+diff --git a/niri-config/src/appearance.rs b/niri-config/src/appearance.rs
+index a1c8327..870d5f5 100644
+--- a/niri-config/src/appearance.rs
++++ b/niri-config/src/appearance.rs
+@@ -616,12 +616,27 @@ pub struct InsertHintPart {
+     pub gradient: Option<Gradient>,
+ }
+ 
++#[derive(knuffel::Decode, Debug, Clone, Copy, PartialEq, Eq)]
++pub struct BlockOutFrom {
++    #[knuffel(argument)]
++    pub target: BlockOutTarget,
++    #[knuffel(property, default)]
++    pub kind: BlockOutKind,
++}
++
+ #[derive(knuffel::DecodeScalar, Debug, Clone, Copy, PartialEq, Eq)]
+-pub enum BlockOutFrom {
++pub enum BlockOutTarget {
+     Screencast,
+     ScreenCapture,
+ }
+ 
++#[derive(knuffel::DecodeScalar, Debug, Default, Clone, Copy, PartialEq, Eq)]
++pub enum BlockOutKind {
++    #[default]
++    Fill,
++    Hide,
++}
++
+ #[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
+ pub struct BorderRule {
+     #[knuffel(child)]
+diff --git a/niri-config/src/layer_rule.rs b/niri-config/src/layer_rule.rs
+index cf099b3..9b76c9e 100644
+--- a/niri-config/src/layer_rule.rs
++++ b/niri-config/src/layer_rule.rs
+@@ -11,7 +11,7 @@ pub struct LayerRule {
+ 
+     #[knuffel(child, unwrap(argument))]
+     pub opacity: Option<f32>,
+-    #[knuffel(child, unwrap(argument))]
++    #[knuffel(child)]
+     pub block_out_from: Option<BlockOutFrom>,
+     #[knuffel(child, default)]
+     pub shadow: ShadowRule,
+diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
+index fb1fd1f..9299a13 100644
+--- a/niri-config/src/lib.rs
++++ b/niri-config/src/lib.rs
+@@ -1955,7 +1955,10 @@ mod tests {
+                     excludes: [],
+                     opacity: None,
+                     block_out_from: Some(
+-                        Screencast,
++                        BlockOutFrom {
++                            target: Screencast,
++                            kind: Fill,
++                        },
+                     ),
+                     shadow: ShadowRule {
+                         off: false,
+diff --git a/niri-config/src/window_rule.rs b/niri-config/src/window_rule.rs
+index cbd43f8..78dbf09 100644
+--- a/niri-config/src/window_rule.rs
++++ b/niri-config/src/window_rule.rs
+@@ -67,7 +67,7 @@ pub struct WindowRule {
+     pub clip_to_geometry: Option<bool>,
+     #[knuffel(child, unwrap(argument))]
+     pub baba_is_float: Option<bool>,
+-    #[knuffel(child, unwrap(argument))]
++    #[knuffel(child)]
+     pub block_out_from: Option<BlockOutFrom>,
+     #[knuffel(child, unwrap(argument))]
+     pub variable_refresh_rate: Option<bool>,
+diff --git a/resources/default-config.kdl b/resources/default-config.kdl
+index 1c4fc0e..6aa985c 100644
+--- a/resources/default-config.kdl
++++ b/resources/default-config.kdl
+@@ -338,6 +338,10 @@ window-rule {
+ 
+     // Use this instead if you want them visible on third-party screenshot tools.
+     // block-out-from "screencast"
++
++    // You can also hide the window entirely instead of drawing a black rectangle.
++    // Careful: this way you could unintentionally expose sensitive data.
++    // block-out-from "screencast" kind="hide"
+ }
+ 
+ // Example: enable rounded corners for all windows.
+diff --git a/src/layer/mapped.rs b/src/layer/mapped.rs
+index fbaa6fc..62d1dc4 100644
+--- a/src/layer/mapped.rs
++++ b/src/layer/mapped.rs
+@@ -192,6 +192,10 @@ impl MappedLayer {
+         xray_pos: XrayPos,
+         push: &mut dyn FnMut(LayerSurfaceRenderElement<R>),
+     ) {
++        if ctx.target.should_hide(self.rules.block_out_from) {
++            return;
++        }
++
+         let scale = Scale::from(self.scale);
+         let alpha = self.rules.opacity.unwrap_or(1.).clamp(0., 1.);
+ 
+diff --git a/src/layout/closing_window.rs b/src/layout/closing_window.rs
+index ca28f59..368ae21 100644
+--- a/src/layout/closing_window.rs
++++ b/src/layout/closing_window.rs
+@@ -35,8 +35,8 @@ pub struct ClosingWindow {
+     /// can be used instead.
+     buffer_with_blocked_out_bg: Option<TextureBuffer<GlesTexture>>,
+ 
+-    /// Blocked-out contents of the window.
+-    blocked_out_buffer: TextureBuffer<GlesTexture>,
++    /// Blocked-out contents and their buffer offset, or `None` when hidden.
++    blocked_out_buffer: Option<(TextureBuffer<GlesTexture>, Point<f64, Logical>)>,
+ 
+     /// Where the window should be blocked out from.
+     block_out_from: Option<BlockOutFrom>,
+@@ -53,9 +53,6 @@ pub struct ClosingWindow {
+     /// How much the texture with blocked-out bg should be offset.
+     buffer_with_blocked_out_bg_offset: Point<f64, Logical>,
+ 
+-    /// How much the blocked-out texture should be offset.
+-    blocked_out_buffer_offset: Point<f64, Logical>,
+-
+     /// The closing animation.
+     anim_state: AnimationState,
+ 
+@@ -138,9 +135,11 @@ impl ClosingWindow {
+             } else {
+                 (None, Point::default())
+             };
+-        let (blocked_out_buffer, blocked_out_buffer_offset) =
+-            render_to_texture(snapshot.blocked_out_contents)
+-                .context("error rendering blocked-out contents")?;
++        // Both block-out targets include screencasts.
++        let blocked_out_buffer = (!RenderTarget::Screencast.should_hide(snapshot.block_out_from))
++            .then(|| render_to_texture(snapshot.blocked_out_contents))
++            .transpose()
++            .context("error rendering blocked-out contents")?;
+ 
+         Ok(Self {
+             buffer,
+@@ -151,7 +150,6 @@ impl ClosingWindow {
+             pos,
+             buffer_offset,
+             buffer_with_blocked_out_bg_offset,
+-            blocked_out_buffer_offset,
+             anim_state: AnimationState::new(blocker, anim),
+             random_seed: fastrand::f32(),
+         })
+@@ -181,9 +179,10 @@ impl ClosingWindow {
+         ctx: RenderCtx<GlesRenderer>,
+         view_rect: Rectangle<f64, Logical>,
+         scale: Scale<f64>,
+-    ) -> ClosingWindowRenderElement {
++    ) -> Option<ClosingWindowRenderElement> {
+         let (buffer, offset) = if ctx.target.should_block_out(self.block_out_from) {
+-            (&self.blocked_out_buffer, self.blocked_out_buffer_offset)
++            let (buffer, offset) = self.blocked_out_buffer.as_ref()?;
++            (buffer, *offset)
+         } else if ctx.target != RenderTarget::Output && self.buffer_with_blocked_out_bg.is_some() {
+             (
+                 self.buffer_with_blocked_out_bg.as_ref().unwrap(),
+@@ -215,7 +214,7 @@ impl ClosingWindow {
+                     Relocate::Relative,
+                 );
+ 
+-                return elem.into();
++                return Some(elem.into());
+             }
+             AnimationState::Animating(anim) => anim,
+         };
+@@ -250,7 +249,7 @@ impl ClosingWindow {
+             let geo_to_tex =
+                 Mat3::from_translation(-tex_loc / tex_size) * Mat3::from_scale(geo_size / tex_size);
+ 
+-            return ShaderRenderElement::new(
++            let elem = ShaderRenderElement::new(
+                 ProgramType::Close,
+                 view_rect.size,
+                 None,
+@@ -267,8 +266,8 @@ impl ClosingWindow {
+                 HashMap::from([(String::from("niri_tex"), buffer.texture().clone())]),
+                 Kind::Unspecified,
+             )
+-            .with_location(Point::from((0., 0.)))
+-            .into();
++            .with_location(Point::from((0., 0.)));
++            return Some(elem.into());
+         }
+ 
+         let elem = TextureRenderElement::from_texture_buffer(
+@@ -297,6 +296,6 @@ impl ClosingWindow {
+             Relocate::Relative,
+         );
+ 
+-        elem.into()
++        Some(elem.into())
+     }
+ }
+diff --git a/src/layout/floating.rs b/src/layout/floating.rs
+index 5fe1d29..db2193a 100644
+--- a/src/layout/floating.rs
++++ b/src/layout/floating.rs
+@@ -1081,8 +1081,9 @@ impl<W: LayoutElement> FloatingSpace<W> {
+         // FIXME: I guess this should rather preserve the stacking order when the window is closed.
+         if layer.is_normal() {
+             for closing in self.closing_windows.iter().rev() {
+-                let elem = closing.render(ctx.as_gles(), view_rect, scale);
+-                push(elem.into());
++                if let Some(elem) = closing.render(ctx.as_gles(), view_rect, scale) {
++                    push(elem.into());
++                }
+             }
+         }
+ 
+diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
+index c7d94c5..1f2c958 100644
+--- a/src/layout/scrolling.rs
++++ b/src/layout/scrolling.rs
+@@ -2957,8 +2957,9 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+         if layer.is_normal() {
+             let view_rect = Rectangle::new(Point::from((self.view_pos(), 0.)), self.view_size);
+             for closing in self.closing_windows.iter().rev() {
+-                let elem = closing.render(ctx.as_gles(), view_rect, scale);
+-                push(elem.into());
++                if let Some(elem) = closing.render(ctx.as_gles(), view_rect, scale) {
++                    push(elem.into());
++                }
+             }
+         }
+ 
+diff --git a/src/layout/tile.rs b/src/layout/tile.rs
+index 61c8634..8a9b91c 100644
+--- a/src/layout/tile.rs
++++ b/src/layout/tile.rs
+@@ -1365,6 +1365,10 @@ impl<W: LayoutElement> Tile<W> {
+         focus_ring: bool,
+         push: &mut dyn FnMut(TileRenderElement<R>),
+     ) {
++        if ctx.target.should_hide(self.window.rules().block_out_from) {
++            return;
++        }
++
+         let _span = tracy_client::span!("Tile::render");
+         if self.minimize_animation_hidden {
+             return;
+diff --git a/src/niri.rs b/src/niri.rs
+index 34f952e..c1a1131 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -6536,6 +6536,12 @@ impl Niri {
+         show_pointer: bool,
+         path: Option<String>,
+     ) -> anyhow::Result<()> {
++        let target = RenderTarget::ScreenCapture;
++        if target.should_hide(mapped.rules().block_out_from) {
++            // We won't have any elements to render. Saving a fully transparent picture is odd.
++            bail!("window is hidden from screen capture");
++        }
++
+         let _span = tracy_client::span!("Niri::screenshot_window");
+ 
+         let scale = Scale::from(output.current_scale().fractional_scale());
+@@ -6564,7 +6570,7 @@ impl Niri {
+ 
+         let ctx = RenderCtx {
+             renderer,
+-            target: RenderTarget::ScreenCapture,
++            target,
+             xray: None,
+         };
+         mapped.render(
+diff --git a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
+index 3ae027c..538b218 100644
+--- a/src/render_helpers/mod.rs
++++ b/src/render_helpers/mod.rs
+@@ -1,7 +1,7 @@
+ use std::ptr;
+ 
+ use anyhow::{bail, ensure, Context as _};
+-use niri_config::BlockOutFrom;
++use niri_config::{BlockOutFrom, BlockOutKind, BlockOutTarget};
+ use smithay::backend::allocator::dmabuf::Dmabuf;
+ use smithay::backend::allocator::{Buffer, Fourcc};
+ use smithay::backend::renderer::damage::OutputDamageTracker;
+@@ -118,12 +118,17 @@ impl RenderTarget {
+     pub const COUNT: usize = 3;
+ 
+     pub fn should_block_out(self, block_out_from: Option<BlockOutFrom>) -> bool {
+-        match block_out_from {
++        match block_out_from.map(|rule| rule.target) {
+             None => false,
+-            Some(BlockOutFrom::Screencast) => self == RenderTarget::Screencast,
+-            Some(BlockOutFrom::ScreenCapture) => self != RenderTarget::Output,
++            Some(BlockOutTarget::Screencast) => self == RenderTarget::Screencast,
++            Some(BlockOutTarget::ScreenCapture) => self != RenderTarget::Output,
+         }
+     }
++
++    pub fn should_hide(self, block_out_from: Option<BlockOutFrom>) -> bool {
++        self.should_block_out(block_out_from)
++            && block_out_from.is_some_and(|rule| rule.kind == BlockOutKind::Hide)
++    }
+ }
+ 
+ impl ToRenderElement for BakedBuffer<TextureBuffer<GlesTexture>> {
+diff --git a/src/render_helpers/snapshot.rs b/src/render_helpers/snapshot.rs
+index d0e24fe..de4dafe 100644
+--- a/src/render_helpers/snapshot.rs
++++ b/src/render_helpers/snapshot.rs
+@@ -56,6 +56,10 @@ where
+         ctx: RenderCtx<GlesRenderer>,
+         scale: Scale<f64>,
+     ) -> Option<&(GlesTexture, Rectangle<i32, Physical>)> {
++        // We don't check for should_hide() here. The only way for that to be true here is when
++        // rendering a resizing window that went from blocked-out-hidden to currently visible.
++        // It's ok to render the black rectangle in this case, and avoids having to deal with edge
++        // cases like animated border size not matching window size.
+         if ctx.target.should_block_out(self.block_out_from) {
+             self.blocked_out_texture.get_or_init(|| {
+                 let _span = tracy_client::span!("RenderSnapshot::texture");
+diff --git a/src/ui/mru.rs b/src/ui/mru.rs
+index d8ec6de..c7bedf5 100644
+--- a/src/ui/mru.rs
++++ b/src/ui/mru.rs
+@@ -466,6 +466,9 @@ impl Thumbnail {
+         // Hide title for blocked-out windows, but only after computing the title size. This way,
+         // the background and the border won't have to oscillate in size between normal and
+         // screencast renders, causing excessive damage.
++        //
++        // If the window is hidden (kind="hide"), it still makes sense to show its slot in the MRU,
++        // otherwise there would be a weird gap.
+         let should_block_out = ctx.target.should_block_out(mapped.rules().block_out_from);
+         let title_texture = title_texture.filter(|_| !should_block_out);
+ 
+diff --git a/src/window/mapped.rs b/src/window/mapped.rs
+index 7e724cd..352ebf3 100644
+--- a/src/window/mapped.rs
++++ b/src/window/mapped.rs
+@@ -659,6 +659,10 @@ impl LayoutElement for Mapped {
+         alpha: f32,
+         push: &mut dyn FnMut(LayoutElementRenderElement<R>),
+     ) {
++        if ctx.target.should_hide(self.rules.block_out_from) {
++            return;
++        }
++
+         if ctx.target.should_block_out(self.rules.block_out_from) {
+             let mut buffer = self.block_out_buffer.borrow_mut();
+             buffer.resize(self.window.geometry().size.to_f64());
+-- 
+2.98.0
+
