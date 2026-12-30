@@ -25,6 +25,12 @@ ueberzug_scale  = 1
 ueberzug_offset = [0, 0, 0, 0]
 
 [opener]
+image = [
+	{ run = '~/.local/bin/yazi-image-open -- %s', block = true, desc = "Image (SSH: full-screen)", for = "unix" },
+]
+image_local = [
+	{ run = '~/.local/bin/yazi-image-open --local-link -- %s1', block = true, desc = "Mac Preview (click link)", for = "linux" },
+]
 # --- 1. 编辑器 ---
 edit = [
 	# 优先使用 Neovim，如果没有则回退到 vi
@@ -34,6 +40,7 @@ edit = [
 # --- 2. 系统默认打开 ---
 open = [
 	{ run = 'xdg-open %s1', desc = "Open", for = "linux" },
+	{ run = 'open %s1', desc = "Open", for = "macos" },
 ]
 
 # --- 3. 视频播放器 (VLC) ---
@@ -41,6 +48,7 @@ open = [
 # orphan=true: 即使 yazi 关闭，视频播放器依然保留
 play_video = [
 	{ run = 'vlc %s', block = false, orphan = true, desc = "VLC" },
+	{ run = 'open -a VLC %s', block = false, orphan = true, desc = "VLC", for = "macos" },
 ]
 
 # --- 4. 解压工具 ---
@@ -52,32 +60,38 @@ extract = [
 # --- 5. 终端内查看 ---
 reveal = [
 	{ run = 'xdg-open %d1', desc = "Reveal", for = "linux" },
+	{ run = 'open -R %d1', desc = "Reveal in Finder", for = "macos" },
 	{ run = '''exiftool %s1; echo "按 Enter 退出"; read _''', block = true, desc = "Show EXIF", for = "unix" },
 ]
 
 chrome = [
     { run = 'google-chrome-stable %s', desc = "Google Chrome", orphan = true, for = "linux" },
+    { run = 'open -a "Google Chrome" %s', desc = "Google Chrome", orphan = true, for = "macos" },
 ]
 
 
 # WPS Writer
 wps = [
     { run = 'wps %s', desc = "WPS Writer", orphan = true, for = "linux" },
+    { run = 'open -a wpsoffice %s', desc = "WPS Writer", orphan = true, for = "macos" },
 ]
 
 # WPS Spreadsheets
 et = [
     { run = 'et %s', desc = "WPS Spreadsheets", orphan = true, for = "linux" },
+    { run = 'open -a wpsoffice %s', desc = "WPS Spreadsheets", orphan = true, for = "macos" },
 ]
 
 # WPS Presentation
 wpp = [
     { run = 'wpp %s', desc = "WPS Presentation", orphan = true, for = "linux" },
+    { run = 'open -a wpsoffice %s', desc = "WPS Presentation", orphan = true, for = "macos" },
 ]
 
 
 [open]
 prepend_rules = [
+    { mime = "image/*", use = ["image", "image_local", "reveal"] },
 	# 1. 视频：使用 MIME 类型匹配所有视频，通过 VLC 打开
 	{ mime = "video/*", use = "play_video" },
     

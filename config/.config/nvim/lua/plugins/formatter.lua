@@ -1,5 +1,4 @@
--- One formatting backend: LazyVim's Conform integration.
--- Automatic formatting remains controlled by vim.g.autoformat / vim.b.autoformat.
+-- 格式化统一走 LazyVim 的 Conform 集成；自动格式化由 vim.g.autoformat / vim.b.autoformat 控制。
 local function format(args, write)
   local bufnr = vim.api.nvim_get_current_buf()
   local range
@@ -7,10 +6,11 @@ local function format(args, write)
     local last = vim.api.nvim_buf_get_lines(bufnr, args.line2 - 1, args.line2, true)[1] or ""
     range = { start = { args.line1, 0 }, ["end"] = { args.line2, #last } }
   end
-  require("conform").format({ bufnr = bufnr, range = range, async = false }, function(err)
+
+  require("conform").format({ bufnr = bufnr, range = range }, function(err)
     if write and not err and vim.api.nvim_buf_is_valid(bufnr) then
       vim.api.nvim_buf_call(bufnr, function()
-        -- Avoid formatting a second time if autoformat is enabled later.
+        -- 已格式化过，避免 :write 时若开启 autoformat 再格式化一次。
         local autoformat = vim.b.autoformat
         vim.b.autoformat = false
         local ok, message = pcall(vim.cmd.write)
@@ -23,6 +23,11 @@ local function format(args, write)
   end)
 end
 
+-- prettierd 优先（守护进程更快且优先使用项目本地 prettier），不可用时退回 prettier。
+local function prettier()
+  return { "prettierd", "prettier", stop_after_first = true }
+end
+
 return {
   { "mhartington/formatter.nvim", enabled = false },
   {
@@ -30,15 +35,15 @@ return {
     cmd = { "ConformInfo", "Format", "FormatWrite" },
     keys = {
       {
-        "<leader>f",
+        "<leader>cf",
         function()
-          format()
+          require("conform").format()
         end,
         mode = { "n", "x" },
         desc = "Format buffer / selection",
       },
       {
-        "<leader>F",
+        "<leader>cW",
         function()
           format(nil, true)
         end,
@@ -53,27 +58,28 @@ return {
       })
       opts.notify_on_error = true
       opts.notify_no_formatters = true
+
       opts.formatters_by_ft = opts.formatters_by_ft or {}
       local by_ft = {
         lua = { "stylua" },
         python = { "isort", "black" },
-        javascript = { "prettier" },
-        javascriptreact = { "prettier" },
-        typescript = { "prettier" },
-        typescriptreact = { "prettier" },
-        vue = { "prettier" },
-        css = { "prettier" },
-        scss = { "prettier" },
-        less = { "prettier" },
-        html = { "prettier" },
-        json = { "prettier" },
-        jsonc = { "prettier" },
-        yaml = { "prettier" },
-        markdown = { "prettier" },
-        ["markdown.mdx"] = { "prettier" },
-        graphql = { "prettier" },
+        javascript = prettier,
+        javascriptreact = prettier,
+        typescript = prettier,
+        typescriptreact = prettier,
+        vue = prettier,
+        css = prettier,
+        scss = prettier,
+        less = prettier,
+        html = prettier,
+        json = prettier,
+        jsonc = prettier,
+        yaml = prettier,
+        markdown = prettier,
+        ["markdown.mdx"] = prettier,
+        graphql = prettier,
         rust = { "rustfmt" },
-        go = { "goimports", "gofmt" },
+        go = { "goimports", "gofumpt" },
         sh = { "shfmt" },
         bash = { "shfmt" },
         c = { "clang_format" },
@@ -84,22 +90,25 @@ return {
         cmake = { "cmake_format" },
         haskell = { "fourmolu" },
       }
-      -- Replace individual pipelines rather than merging list indices from extras.
+      -- 整条替换文件类型的 formatter 列表，避免与 extras 按数组下标合并。
       for ft, formatters in pairs(by_ft) do
         opts.formatters_by_ft[ft] = formatters
       end
-      opts.formatters = opts.formatters or {}
-      opts.formatters.isort = vim.tbl_deep_extend("force", opts.formatters.isort or {}, {
-        prepend_args = { "--profile", "black" },
+
+      opts.formatters = vim.tbl_deep_extend("force", opts.formatters or {}, {
+        isort = {
+          prepend_args = { "--profile", "black" },
+        },
       })
-      -- Keep Conform's built-in project-local executable/config discovery.
-      -- In particular, do not force shell (shfmt) formatting on zsh files.
+
       vim.api.nvim_create_user_command("Format", function(args)
         format(args)
       end, { range = true, desc = "Format buffer or range with Conform" })
       vim.api.nvim_create_user_command("FormatWrite", function(args)
         format(args, true)
       end, { range = true, desc = "Format then save with Conform" })
+
+      return opts
     end,
   },
 }

@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Download original images through Lenovo-shell and open them in Mac Preview."""
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+CACHE_ROOT = Path.home() / "Library" / "Caches" / "lenovo-images"
+
+
+def escape_sftp_path(path):
+    # scp's SFTP source is a glob. Preserve literal wildcard/backslash names.
+    return "".join("\\" + char if char in "\\*?[]{}" else char for char in path)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", nargs="+", help="absolute paths on Lenovo")
+    args = parser.parse_args(argv)
+    if sys.platform != "darwin":
+        parser.error("请在 Mac 本地终端运行此命令，而不是在 Lenovo-shell 中运行")
+    paths = [Path(path) for path in args.paths]
+    for path in paths:
+        if not path.is_absolute() or not path.name or path.name in (".", ".."):
+            parser.error(f"需要 Lenovo 上的绝对文件路径：{path}")
+
+    previous_umask = os.umask(0o077)
+    try:
+        CACHE_ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
+        downloaded = []
+        for path in paths:
+            # A private directory per file avoids collisions and preserves names.
+            folder = Path(tempfile.mkdtemp(prefix="image-", dir=CACHE_ROOT))
+            target = folder / path.name
+            print(f"正在下载原图：{path}", flush=True)
+            result = subprocess.run([
+                "/usr/bin/scp", "-o", "BatchMode=yes",
+                "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
+                "-o", "ServerAliveCountMax=2", "--",
+                "Lenovo-shell:" + escape_sftp_path(str(path)), str(target),
+            ])
+            if result.returncode:
+                print("下载失败；请确认 Lenovo-shell 连接和图片路径。", file=sys.stderr)
+                return result.returncode
+            if not target.is_file():
+                print("下载未生成图片文件。", file=sys.stderr)
+                return 1
+            downloaded.append(str(target))
+        print("原图已保存：\n" + "\n".join(downloaded), flush=True)
+        return subprocess.call(["/usr/bin/open", "-a", "Preview", "--", *downloaded])
+    except OSError as exc:
+        print(f"无法查看原图：{exc}", file=sys.stderr)
+        return 1
+    finally:
+        os.umask(previous_umask)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

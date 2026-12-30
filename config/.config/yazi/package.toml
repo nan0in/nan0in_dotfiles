@@ -1,7 +1,7 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
 rev = "19dc890"
-hash = "27ca02f49fd236b5cc7bf03c243859fe"
+hash = "94081eed9bc9fe176715c33b0db55d35"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:full-border"
@@ -12,11 +12,6 @@ hash = "3996fc74044bc44144b323686f887e1"
 use = "Rolv-Apneseth/starship"
 rev = "eca1861"
 hash = "e519d894e94ded741e06aae4d4775981"
-
-[[plugin.deps]]
-use = "yazi-rs/plugins:smart-filter"
-rev = "7ca66b4"
-hash = "bcda8eeb3f4013bae156aecabfc745e8"
 
 [[plugin.deps]]
 use = "KKV9/compress"

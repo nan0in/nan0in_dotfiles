@@ -1,0 +1,5 @@
+# Option+←/→ 按单词移动（kitty 发送 xterm 修饰序列），覆盖 bash/python/psql 等 readline 系应用
+"\e[1;3C": forward-word
+"\e[1;3D": backward-word
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word

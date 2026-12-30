@@ -76,3 +76,10 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 
+
+-- Python provider：uv 管理的专用 venv（~/.venvs/nvim，含 pynvim）。
+-- 路径不存在（如 Arch 侧未建）时保持未设置，由 nvim 自动探测。
+local nvim_py = vim.fn.expand("~/.venvs/nvim/bin/python3")
+if vim.fn.executable(nvim_py) == 1 then
+  g.python3_host_prog = nvim_py
+end

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Open desktop images normally; stream SSH images into the local terminal."""
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import quote
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--local-link", action="store_true",
+        help="print a clickable Lenovo-shell image link for Mac Preview",
+    )
+    parser.add_argument("files", nargs="+")
+    args = parser.parse_args(argv)
+    files = [str(Path(name).expanduser().absolute()) for name in args.files]
+    for name in files:
+        if not Path(name).is_file():
+            parser.error(f"不是可读图片文件：{name}")
+
+    remote = bool(os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY"))
+    if args.local_link:
+        if not remote:
+            parser.error("此功能用于 Lenovo 的 SSH 会话；本机直接打开图片即可")
+        for name in files:
+            url = "file://Lenovo-shell" + quote(name, safe="/")
+            print(f"\033]8;;{url}\033\\在 Mac「预览」中打开原图\033]8;;\033\\")
+            print(name)
+        print("\n在 Kitty 中按住 Ctrl+Shift 点击上面的链接。")
+        if sys.stdin.isatty():
+            try:
+                input("查看完毕后按 Enter 返回 Yazi：")
+            except EOFError:
+                pass
+        return 0
+
+    try:
+        if remote:
+            return subprocess.call([
+                "kitten", "icat", "--stdin=no", "--transfer-mode=stream",
+                "--fit=both", "--hold", "--", *files,
+            ])
+        if sys.platform == "darwin":
+            return subprocess.call(["open", "-a", "Preview", "--", *files])
+        for name in files:
+            status = subprocess.call(["xdg-open", name])
+            if status:
+                return status
+        return 0
+    except OSError as exc:
+        print(f"无法打开图片：{exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

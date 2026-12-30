@@ -78,8 +78,8 @@ return {
     event = "VeryLazy",
     opts = {
       defalte = {
-        embed_image_as_base64 = false, -- 是否以 base64 格式嵌入图片 
-        prompt_for_filename = false, -- 是否在粘贴时提示输入文件名 
+        embed_image_as_base64 = false, -- 是否以 base64 格式嵌入图片
+        prompt_for_filename = false, -- 是否在粘贴时提示输入文件名
         drag_and_drop = {
           insert_mode = true, -- 是否在插入模式下启用拖放功能
         },
@@ -140,20 +140,10 @@ return {
     opts = {
       linters = {
         markdownlint = {
-          -- 核心修改在这里：
-          -- 我们给 markdownlint 命令追加参数，告诉它全局禁用 MD013 规则
-          -- "--" 的作用是告诉命令行参数结束，后面跟文件名
-          args = { "--disable", "MD013", "--" },
+          -- 用 prepend_args 保留默认的 --stdin，禁用行宽规则 MD013。
+          prepend_args = { "--disable", "MD013" },
         },
       },
-    },
-  },
-  git = {
-    throttle = {
-      enabled = true, -- not enabled by default
-      -- max 2 ops every 5 seconds
-      rate = 1,
-      duration = 15 * 1000, -- in ms
     },
   },
 }

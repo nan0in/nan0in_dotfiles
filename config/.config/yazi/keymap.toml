@@ -3,6 +3,12 @@
 # 本机 tmux 内拖放测试失败；需要拖放时在独立 kitty 窗口直接运行 yazi。
 
 [[mgr.prepend_keymap]]
+on = "<F3>"
+for = "linux"
+run = 'shell --block -- ~/.local/bin/yazi-image-open --local-link -- %s1'
+desc = "SSH 图片：生成链接，在 Mac 预览中查看原图"
+
+[[mgr.prepend_keymap]]
 on = "<C-x>"
 run = "yank --cut"
 desc = "剪切选中文件（进入目标目录后粘贴）"

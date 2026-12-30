@@ -19,20 +19,22 @@ fortune() {
     command fortune "$@"
   fi
 }
-if [[ -o interactive ]] && (( $+commands[fastfetch] && $+commands[fortune] && $+commands[cowsay] && $+commands[lolcat] )); then
+# 启动横幅：所有交互 shell 都显示（tmux 内每个新窗口/分屏也会显示，单条语录不会刷屏）。
+if [[ -o interactive ]] \
+   && (( $+commands[fastfetch] && $+commands[fortune] && $+commands[cowsay] && $+commands[lolcat] )); then
   if [[ -x "$HOME/.local/bin/shell-quote" ]] && (( $+commands[python3] )); then
     fastfetch --logo none --structure title:os:host:kernel:uptime:shell:terminal:localip:cpu:gpu:colors --data-raw "$("$HOME/.local/bin/shell-quote")" | lolcat
   else
     fastfetch --logo none --structure title:os:host:kernel:uptime:shell:terminal:localip:cpu:gpu:colors --data-raw "$(fortune | cowsay -W 30 -f piano)" | lolcat
   fi
+  echo "------------------------------------------------------------------------------"
+  echo "\n"
 fi
-# fastfetch --logo none --data-raw "$(fortune | cowsay -W 30 -f piano)" | lolcat
-echo "------------------------------------------------------------------------------"
-echo "\n"
 
 # 自己记得改
-export XDG_CONFIG_HOME=/home/nan0in/.config
-export TERM=xterm-256color
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+# 保留终端/SSH/tmux 提供的标识，否则 Yazi 无法识别 Kitty 图片协议。
+export TERM=${TERM:-xterm-256color}
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
 source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -58,6 +60,9 @@ export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 if [[ -d /usr/lib/kitty/shell-integration/zsh/completions ]]; then
   fpath=(/usr/lib/kitty/shell-integration/zsh/completions $fpath)
 fi
+if [[ -d /Applications/kitty.app/Contents/Resources/kitty/shell-integration/zsh/completions ]]; then
+  fpath=(/Applications/kitty.app/Contents/Resources/kitty/shell-integration/zsh/completions $fpath)
+fi
 
 [[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
@@ -65,6 +70,12 @@ fi
 autoload -Uz edit-command-line 
 zle -N edit-command-line 
 bindkey '^X^E' edit-command-line
+
+# Ctrl/Option + ←/→ 按单词移动光标（kitty 序列；需先在系统设置里关掉 Mission Control 的 Ctrl+方向键占用）
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;3C' forward-word
+bindkey '^[[1;3D' backward-word
 
 # 常规一些配置
 if (( $+commands[nvim] )); then
@@ -83,10 +94,13 @@ if (( $+commands[eza] )); then
   alias ls='eza'
 elif (( $+commands[exa] )); then
   alias ls='exa'
+elif [[ $OSTYPE == darwin* ]]; then
+  alias ls='ls -G'
 else
   alias ls='ls --color=auto'
 fi
-alias burp='/home/nan0in/tools/BurpSuite/burpsuite_jar/linux/CN_Burp.sh'
+[[ -x /home/nan0in/tools/BurpSuite/burpsuite_jar/linux/CN_Burp.sh ]] && \
+  alias burp='/home/nan0in/tools/BurpSuite/burpsuite_jar/linux/CN_Burp.sh'
 # alias checksec="/usr/bin/checksec"
 
 # yazi 退出后同步 shell 当前目录
@@ -96,7 +110,7 @@ if (( $+commands[yazi] )); then
     command yazi "$@" --cwd-file="$tmp"
     IFS= read -r -d '' cwd < "$tmp"
     [[ -n "$cwd" && "$cwd" != "$PWD" && -d "$cwd" ]] && builtin cd -- "$cwd"
-    rm -f -- "$tmp"
+    rm -- "$tmp"
   }
 
   alias y='yazi'
@@ -111,8 +125,8 @@ export PATH="$HOME/.local/bin:$PATH"
 # UV_PYTHON 不再固定到 ~/.local/bin/python，避免替代系统 python
 
 # AwdPwnPatcher PYTHONPATH
-export PYTHONPATH=/home/nan0in/pwn/tools/AwdPwnPatcher:$PYTHONPATH
-export PYTHONPATH=/home/nan0in/pwn/tools/Some-of-House:$PYTHONPATH
+[[ -d /home/nan0in/pwn/tools/AwdPwnPatcher ]] && export PYTHONPATH=/home/nan0in/pwn/tools/AwdPwnPatcher:$PYTHONPATH
+[[ -d /home/nan0in/pwn/tools/Some-of-House ]] && export PYTHONPATH=/home/nan0in/pwn/tools/Some-of-House:$PYTHONPATH
 
 # UV 配置
 export UV_CACHE_DIR="$HOME/.cache/uv"
@@ -126,15 +140,16 @@ alias uvadd='uv add'
 if [[ -z "$VIRTUAL_ENV" && -f "$HOME/.venvs/base/bin/activate" ]]; then
   source "$HOME/.venvs/base/bin/activate"
 fi
-alias powerprofilesctl='/usr/bin/python /usr/bin/powerprofilesctl'
+[[ -x /usr/bin/powerprofilesctl ]] && alias powerprofilesctl='/usr/bin/python /usr/bin/powerprofilesctl'
 
 
-# 输入法 
-export XMODIFIERS="@im=fcitx"
-export INPUT_METHOD=fcitx
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
+# 输入法 (Linux/fcitx 环境；macOS 输入法由系统管理，不在此设置)
+if [[ $OSTYPE == linux* ]]; then
+  export XMODIFIERS="@im=fcitx"
+  export INPUT_METHOD=fcitx
+  export GTK_IM_MODULE=fcitx
+  export QT_IM_MODULE=fcitx
+fi
 export RANGER_LOAD_DEFAULT_RC=false
 
 # ~/.local/bin is already added to PATH above. Do not source a user-local
@@ -143,20 +158,35 @@ export RANGER_LOAD_DEFAULT_RC=false
 # ----------some convenient fucntions for me------------- 
 
 rm() {
-  if echo "$@" | grep -Eq -- '-[a-z]*f.*[a-z]*r|-[a-z]*r.*[a-z]*f'; then
-    local targets=()
-    for arg in "$@"; do
-      if [[ "$arg" != -* ]]; then
-        targets+=("$arg")
-      fi
-    done
+  local arg answer
+  local recursive=0 force=0 parsing_options=1
+  local targets=()
+  for arg in "$@"; do
+    if (( parsing_options )); then
+      case "$arg" in
+        --) parsing_options=0; continue ;;
+        --recursive) recursive=1; continue ;;
+        --force) force=1; continue ;;
+        --*) continue ;;
+        -?*)
+          [[ "$arg" == -*[rR]* ]] && recursive=1
+          [[ "$arg" == -*f* ]] && force=1
+          continue
+          ;;
+      esac
+    fi
+    targets+=("$arg")
+  done
+
+  # Only inspect option arguments, not letters in file paths.
+  if (( recursive && force )); then
 
     echo -e "\033[1;31m[🚨警告] 你正在尝试使用 rm -rf！\033[0m"
     echo -e "\033[1;33m待删除的目标对象：\033[0m"
     printf "  - %s\n" "${targets[@]}"
     
     echo -n "确认执行？[y/N] "
-    read answer
+    read -r answer
     
     if [[ ! "$answer" =~ ^[Yy](es)?$ ]]; then
       echo "❎ 操作已终止。"
@@ -241,11 +271,15 @@ snap-copy() {
 
     # 检查文件是否生成成功
     if [[ -f "$tmp_file" ]]; then
-        # --type image/png 明确告诉 KDE 这是图片
-        wl-copy --type image/png < "$tmp_file"
-        # 清理临时文件
+        if [[ $OSTYPE == darwin* ]]; then
+            osascript -e "set the clipboard to (read (POSIX file \"$tmp_file\") as «class PNGf»)"
+            print -P "%F{green}✔ Snapshot copied to macOS clipboard!%f"
+        else
+            # --type image/png 明确告诉 KDE 这是图片
+            wl-copy --type image/png < "$tmp_file"
+            print -P "%F{green}✔ Snapshot copied to KDE clipboard!%f"
+        fi
         rm "$tmp_file"
-        print -P "%F{green}✔ Snapshot copied to KDE clipboard!%f"
     else
         print -P "%F{red}✘ Failed to generate snapshot.%f"
     fi
@@ -262,13 +296,13 @@ alias setproxy="export http_proxy=$httpproxy; export https_proxy=$httpproxy; exp
 alias unsetproxy="unset http_proxy; unset https_proxy; unset all_proxy; echo 'Unset proxy successfully'"
 
 # 南大pa
-export NEMU_HOME=/home/nan0in/projects/NJUPA_nan0in/nemu
-export AM_HOME=/home/nan0in/projects/NJUPA_nan0in/abstract-machine
+[[ -d /home/nan0in/projects/NJUPA_nan0in/nemu ]] && export NEMU_HOME=/home/nan0in/projects/NJUPA_nan0in/nemu
+[[ -d /home/nan0in/projects/NJUPA_nan0in/abstract-machine ]] && export AM_HOME=/home/nan0in/projects/NJUPA_nan0in/abstract-machine
 
 export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-nvm use --silent default >/dev/null
+command -v nvm &>/dev/null && nvm use --silent default >/dev/null
 
 
 # ---- TTY 优化：英文 locale + 大字体 ----
@@ -321,7 +355,7 @@ export LIBC_DATABASE_PATH="$HOME/.libc-database"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 unset YAZI_ZOXIDE_OPTS
 export _ZO_EXCLUDE_DIRS="/mnt:/tmp"
-export RVDIFF_HOME=/home/nan0in/projects/riscv-lab/difftest
+export RVDIFF_HOME="${RVDIFF_HOME:-/home/nan0in/projects/riscv-lab/difftest}"
 
 # source secrets (API keys etc.) — not tracked by git
 [[ -f "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"
@@ -345,8 +379,7 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # kimi-code
 export PATH="/home/nan0in/.kimi-code/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
-export SUDO_ASKPASS=/usr/bin/ksshaskpass
-export SUDO_ASKPASS=/usr/bin/ksshaskpass
+[[ -x /usr/bin/ksshaskpass ]] && export SUDO_ASKPASS=/usr/bin/ksshaskpass
 
 # opencode
 export PATH=/home/nan0in/.opencode/bin:$PATH

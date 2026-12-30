@@ -32,6 +32,13 @@ require("lazy").setup({
     -- version = "*", -- try installing the latest stable version for plugins that support semver
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
+  git = {
+    throttle = {
+      enabled = true,
+      rate = 1,
+      duration = 15 * 1000,
+    },
+  },
   checker = {
     enabled = true, -- check for plugin updates periodically
     notify = false, -- notify on update

@@ -4,10 +4,6 @@ vim.opt.formatoptions:remove('o') -- 换行时不自动延续注释
 vim.o.cmdheight = 0 -- 显示命令行区域
 vim.o.exrc = true -- 允许加载受信任的项目本地 .nvim.lua/.nvimrc/.exrc
 
--- 映射 Ctrl+Shift+V 粘贴（插入模式）
-vim.api.nvim_set_keymap("i", "<C-S-v>", "<C-r>+", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<C-S-v>", '"+p', { noremap = true, silent = true })
-
 ---set color 
 -- 设置 Avante 补全项的前景色（这里用的是淡蓝色）
 vim.api.nvim_set_hl(0, 'BlinkCmpKindAvante', { default = false, fg = '#89b4fa' })
