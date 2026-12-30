@@ -1,40 +1,42 @@
-local pyright_python = vim.fn.expand("~/.venvs/base/bin/python")
-local pyright_settings = {
-  analysis = {
-    autoSearchPaths = true,
-    useLibraryCodeForTypes = true,
-    diagnosticMode = "openFilesOnly",
-    diagnosticSeverityOverrides = {
-      reportPossiblyUnboundVariable = "none",
-      reportOptionalMemberAccess = "none",
-    },
-  },
-}
-
--- 只在专用解释器存在时指定 pythonPath，其余交给 pyright 自动探测项目虚拟环境。
-if vim.fn.executable(pyright_python) == 1 then
-  pyright_settings.pythonPath = pyright_python
-end
-
 return {
   {
     "neovim/nvim-lspconfig",
     opts = {
-      diagnostics = {
-        virtual_text = false,
-        underline = true,
-        update_in_insert = false,
-      },
       servers = {
         pyright = {
           settings = {
-            python = pyright_settings,
+            python = {
+              analysis = {
+                autoSearchPaths = true,
+                useLibraryCodeForTypes = true,
+                diagnosticMode = "openFilesOnly",
+                diagnosticSeverityOverrides = {
+                  reportPossiblyUnboundVariable = "none",
+                  reportOptionalMemberAccess = "none",
+                },
+              },
+            },
           },
         },
-        -- ruff 由 LazyVim Python extra 配置，负责 lint 和 code action；pyright 负责类型和补全。
         clangd = {
           capabilities = {
-            offsetEncoding = { "utf-8" },
+            offsetEncoding = "utf-8",
+          },
+          settings = {
+            clangd = {
+              -- 启用这些功能
+              fallbackFlags = { "-std=c17" },
+              index = {
+                -- 启用索引
+                background = true,
+              },
+              -- 启用交叉引用
+              crossFileReferences = true,
+              -- 启用调用层次结构
+              callHierarchy = true,
+              -- 启用类型层次结构
+              typeHierarchy = true,
+            },
           },
         },
 
@@ -51,45 +53,27 @@ return {
             },
           },
         },
-        -- jsonls 由 LazyVim JSON extra 接入 SchemaStore，这里只补充校验配置，不覆盖 schemas。
+        -- JSON 支持注释
         jsonls = {
           settings = {
             json = {
+              schemas = {},
               validate = { enable = true },
             },
           },
         },
+        -- YAML
         yamlls = {
           settings = {
             yaml = {
               keyOrdering = false,
-              validate = true,
             },
           },
         },
-        html = {
-          filetypes = { "html" },
-          settings = {
-            html = {},
-            css = {},
-            javascript = {},
-          },
-          init_options = {
-            configurationSection = { "html", "css", "javascript" },
-            embeddedLanguages = {
-              css = true,
-              javascript = true,
-            },
-            provideFormatter = true,
-          },
-        },
-        cssls = {},
+        -- Bash/Shell
         bashls = {},
+        -- Dockerfile
         dockerls = {},
-        -- 中文笔记较多，沿用之前的设置不启用 marksman；Markdown 由 Conform + Prettier 格式化。
-        marksman = { enabled = false },
-        -- Rust 由 rustaceanvim 管理 LSP，避免 lspconfig 重复启动。
-        rust_analyzer = { enabled = false },
       },
     },
   },

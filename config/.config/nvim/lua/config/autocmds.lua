@@ -22,6 +22,29 @@ vim.api.nvim_create_autocmd("FileType", {
 -- 想改宽度就动 config/markdown_width.lua 顶部的 TARGET，平时用 :MdWidth 手动开关。
 require("config.markdown_width")
 
+-- 博客文章写作辅助：在仓库内自动加载 src/_writing/blog-nvim.lua（补全、:BlogTerms、:BlogStyle）
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "BufEnter" }, {
+  pattern = { "*.md", "*.mdx" },
+  callback = function(args)
+    if vim.g.blog_nvim_setup then
+      return
+    end
+    local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(args.buf))
+    while dir and dir ~= "" do
+      local helper = dir .. "/src/_writing/blog-nvim.lua"
+      if vim.uv.fs_stat(helper) then
+        dofile(helper).setup()
+        return
+      end
+      local parent = vim.fs.dirname(dir)
+      if not parent or parent == dir then
+        break
+      end
+      dir = parent
+    end
+  end,
+})
+
 -- 记住上次编辑位置
 local lastplace = vim.api.nvim_create_augroup("LastPlace", { clear = true })
 vim.api.nvim_create_autocmd("BufReadPost", {

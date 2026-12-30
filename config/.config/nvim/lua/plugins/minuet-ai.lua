@@ -65,7 +65,7 @@ return {
     opts = {
       completion = {
         documentation = {
-          auto_show = true,
+          auto_show = false,
         },
         trigger = {
           prefetch_on_insert = false,

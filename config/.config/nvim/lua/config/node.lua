@@ -11,7 +11,6 @@ end
 
 function M.command()
   local candidates = {
-    vim.fn.expand("~/.local/bin/node-lsp-stable"),
     vim.fn.exepath("node"),
     "/usr/bin/node",
   }

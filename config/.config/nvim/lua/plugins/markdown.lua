@@ -142,5 +142,9 @@ return {
         },
       },
     },
+    config = function(_, opts)
+      require("config.image_popup_fix").apply()
+      require("image").setup(opts)
+    end,
   },
 }
