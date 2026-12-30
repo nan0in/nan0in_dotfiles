@@ -68,17 +68,17 @@ chrome = [
 
 # WPS Writer
 wps = [
-    { run = 'wps %s', desc = "WPS Writer", orphan = true, for = "linux" },
+    { run = '~/.local/bin/wps %s', desc = "WPS Writer", orphan = true, for = "linux" },
 ]
 
 # WPS Spreadsheets
 et = [
-    { run = 'et %s', desc = "WPS Spreadsheets", orphan = true, for = "linux" },
+    { run = '~/.local/bin/et %s', desc = "WPS Spreadsheets", orphan = true, for = "linux" },
 ]
 
 # WPS Presentation
 wpp = [
-    { run = 'wpp %s', desc = "WPS Presentation", orphan = true, for = "linux" },
+    { run = '~/.local/bin/wpp %s', desc = "WPS Presentation", orphan = true, for = "linux" },
 ]
 
 
@@ -93,14 +93,19 @@ prepend_rules = [
     
   { mime = "application/pdf", use = "chrome" },
       # Word
+  # Yazi 对 Office 文件的内容探测可能得到 application/zip、application/octet-stream 等，
+  # 单靠 MIME 规则匹配不到，因此优先按扩展名匹配。
+  { url = "*.{doc,docx,docm,dot,dotx,wps,rtf,odt}", use = ["wps", "open"] },
   { mime = "application/msword", use = ["wps", "open"] },
   { mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", use = ["wps", "open"] },
 
   # Excel
+  { url = "*.{xls,xlsx,xlsm,xlt,xltx,et,ods}", use = ["et", "open"] },
   { mime = "application/vnd.ms-excel", use = ["et", "open"] },
   { mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use = ["et", "open"] },
 
   # PowerPoint
+  { url = "*.{ppt,pptx,pptm,pot,potx,dps,odp}", use = ["wpp", "open"] },
   { mime = "application/vnd.ms-powerpoint", use = ["wpp", "open"] },
   { mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation", use = ["wpp", "open"] },
 

@@ -221,8 +221,8 @@ export _ZO_EXCLUDE_DIRS="/mnt:/tmp"
 
 # debuginfod：libdebuginfod 在 gdb 启动时就读环境变量，必须在启动 pwndbg/gdb 之前设好。
 # 查不到的库（Ubuntu glibc 在 arch 服务器上永远 404）失败不进缓存，每次启动都会重查。
-export DEBUGINFOD_TIMEOUT=1
-export DEBUGINFOD_RETRY_LIMIT=0
+# export DEBUGINFOD_TIMEOUT=1
+# export DEBUGINFOD_RETRY_LIMIT=0
 
 # 本机配置和密钥留在仓库外。
 [[ -r "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"

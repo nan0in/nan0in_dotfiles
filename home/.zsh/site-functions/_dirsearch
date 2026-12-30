@@ -1,0 +1,41 @@
+#compdef dirsearch
+
+_arguments -s -S \
+  '(-h --help)'{-h,--help}'[Show help]' \
+  '--version[Show version]' \
+  '(-u --url)'{-u,--url=}'[Target URL]:url:' \
+  '(-l --urls-file)'{-l,--urls-file=}'[File with URLs]:file:_files' \
+  '--stdin[Read URLs from stdin]' \
+  '--cidr=[Target CIDR]:cidr:' \
+  '(-w --wordlists)'{-w,--wordlists=}'[Wordlist path(s)]:file:_files' \
+  '-e+[Extensions]:extensions:' \
+  '--exclude-extensions=[Exclude extensions]:extensions:' \
+  '-t+[Threads]:threads:' \
+  '(-r --recursive)'{-r,--recursive}'[Recursive scan]' \
+  '--deep-recursive[Recursive on every directory depth]' \
+  '--force-recursive[Force recursive on every found path]' \
+  '(-R --max-recursion-depth)'{-R,--max-recursion-depth=}'[Max recursion depth]:depth:' \
+  '-i+[Include status codes]:codes:' \
+  '-x+[Exclude status codes]:codes:' \
+  '--exclude-sizes=[Exclude sizes]:sizes:' \
+  '--exclude-text=[Exclude text]:text:' \
+  '--exclude-regex=[Exclude regex]:regex:' \
+  '--max-time=[Max runtime seconds]:seconds:' \
+  '(-m --http-method)'{-m,--http-method=}'[HTTP method]:method:(GET POST PUT PATCH DELETE HEAD OPTIONS)' \
+  '-d+[POST data]:data:' \
+  '-H+[Header]:header:' \
+  '--random-agent[Random User-Agent]' \
+  '(-F --follow-redirects)'{-F,--follow-redirects}'[Follow redirects]' \
+  '--user-agent=[User-Agent]:ua:' \
+  '--timeout=[Timeout seconds]:seconds:' \
+  '--delay=[Delay between requests]:delay:' \
+  '(-p --proxy)'{-p,--proxy=}'[Proxy URL (HTTP/SOCKS)]:proxy:' \
+  '--no-color[Disable colors]' \
+  '--full-url[Show full URLs]' \
+  '(-q --quiet-mode)'{-q,--quiet-mode}'[Quiet mode]' \
+  '(-o --output-file)'{-o,--output-file=}'[Output file]:file:_files' \
+  '(-O --output-formats)'{-O,--output-formats=}'[Output formats]:format:(simple plain json xml md csv html sqlite)' \
+  '--log=[Log file]:file:_files' \
+  '--session=[Session file]:file:_files' \
+  '--config=[Config file]:file:_files' \
+  '*:target:_urls'
